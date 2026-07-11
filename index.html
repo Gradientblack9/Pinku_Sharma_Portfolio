@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pinku Sharma — CS Developer</title>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "ogl": "https://cdn.jsdelivr.net/npm/ogl@1.0.11/src/index.js"
+  }
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
 <style>
 :root {
   --bg: #050505;
@@ -133,11 +144,11 @@ body{
 }
 
 /* ══════════════════════════════
-   CANVAS
+   PRISM BACKGROUND
 ══════════════════════════════ */
-#bg-canvas{
+#prism-bg{
   position:fixed;inset:0;
-  pointer-events:none;z-index:0;opacity:.22;
+  pointer-events:none;z-index:0;opacity:.5;
 }
 
 /* ══════════════════════════════
@@ -274,23 +285,22 @@ nav::after {
   font-size:.76rem;letter-spacing:.18em;color:#909090;text-transform:uppercase;
   margin-bottom:1.4rem;opacity:0;animation:fadeUp .8s ease .3s forwards;
 }
-.hero-title {
+.hero-name-split {
   font-size:clamp(3.2rem,9vw,8rem);font-weight:800;
-  line-height:.9;letter-spacing:-.04em;margin-bottom:2rem;
+  line-height:.9;letter-spacing:-.04em;
+  margin-bottom:2rem;margin-left:-.05em;
 }
-.hero-title .line{
-  display:block;opacity:0;transform:translateY(100%);
-  animation:slideUp .9s cubic-bezier(.16,1,.3,1) forwards;
-}
-.hero-title .line:nth-child(1){animation-delay:.45s;color:var(--text);}
-.hero-title .line:nth-child(2){
-  animation-delay:.6s;
-  background:linear-gradient(135deg,#666 0%,#C0C0C0 35%,#e0e0e0 50%,#C0C0C0 65%,#666 100%);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+.hero-name-split .split-char{
+  display:inline-block;
+  background-image:linear-gradient(135deg,#666 0%,#C0C0C0 35%,#e0e0e0 50%,#C0C0C0 65%,#666 100%);
   background-size:200% auto;
-  animation:slideUp .9s cubic-bezier(.16,1,.3,1) .6s forwards, silverShift 4s ease 1.6s infinite;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:silverShift 4s ease infinite;
+  opacity:.86;
 }
-.hero-title .line:nth-child(3){animation-delay:.75s;color:#2e2e2e;}
+@media (max-width:768px){
+  .hero-name-split{margin-bottom:1.2rem;}
+}
 .hero-bottom{
   display:flex;justify-content:space-between;align-items:flex-end;
   opacity:0;animation:fadeUp .8s ease 1.1s forwards;
@@ -648,6 +658,30 @@ section{position:relative;z-index:1;}
 .featured-badge::before{content:'';width:5px;height:5px;border-radius:50%;background:#333;animation:blink 2s ease-in-out infinite;transition:background .3s,box-shadow .3s;}
 .project-card:hover .featured-badge::before{background:var(--silver);box-shadow:0 0 5px rgba(192,192,192,0.6);}
 
+/* ══ Project cards as a swapping stack (CardSwap) ══ */
+.cardswap-wrap{
+  position:relative;width:100%;
+  height:clamp(460px,54vw,600px);
+  perspective:1400px;
+  overflow:hidden;
+}
+.card-swap-container{
+  position:absolute;top:50%;left:50%;
+  width:min(560px,86vw);height:min(360px,52vw);
+  transform:translate(-50%,-50%);
+  perspective:900px;
+}
+.card-swap-container .card{
+  width:100%;height:100%;
+  position:absolute;top:50%;left:50%;
+  border-radius:14px;
+  overflow:hidden;
+  transition:background .4s,border-color .4s,box-shadow .4s !important;
+}
+@media (max-width:768px){
+  .cardswap-wrap{height:clamp(380px,80vw,460px);}
+}
+
 /* ══════════════════════════════
    EDUCATION & CERTS
 ══════════════════════════════ */
@@ -799,7 +833,7 @@ footer{
   <div class="loader-pct" id="loader-pct">0%</div>
 </div>
 
-<canvas id="bg-canvas"></canvas>
+<div id="prism-bg"></div>
 <div id="cursor"></div>
 <div id="cursor-ring"></div>
 
@@ -819,11 +853,7 @@ footer{
   <div class="orb orb-1"></div>
   <div class="orb orb-2"></div>
   <p class="hero-tag">◈ CS Engineering Student · New Delhi, India</p>
-  <h1 class="hero-title">
-    <span class="line">Pinku</span>
-    <span class="line">Sharma</span>
-    <span class="line">— Builder.</span>
-  </h1>
+  <h1 class="hero-name-split" id="heroNameSplit">PINKU SHARMA</h1>
   <div class="hero-bottom">
     <p class="hero-desc">
       First-year CS student building <em>AI-powered tools</em> for underserved communities.<br>
@@ -899,31 +929,35 @@ footer{
   <p class="section-label reveal">// Selected Projects</p>
   <h2 class="reveal">What I've Built</h2>
 
-  <div class="project-card reveal tilt-card">
-    <div class="glass-edge"></div>
-    <div class="featured-badge">Featured Project</div>
-    <div class="project-card-header"><span class="project-card-num">001 / 2025</span><span class="project-card-arrow">↗</span></div>
-    <h3>CYBER-SPHERE — AI Cyber Safety Platform</h3>
-    <p class="project-desc">A deployed Next.js security toolkit with AI-assisted flows for link scanning, QR checks, malware review, fake-message detection, location safety, deepfake verification, dashboards, and Firebase-backed user surfaces.</p>
-    <div class="project-links"><a class="project-link" href="https://cyber-sphere-enhanced-fixed.vercel.app" target="_blank">Live Vercel</a><a class="project-link" href="https://github.com/Gradientblack9/cyber-sphere-enhanced-fixed" target="_blank">GitHub Repo</a></div>
-    <div class="project-tags"><span class="p-tag">Next.js</span><span class="p-tag">TypeScript</span><span class="p-tag">Firebase</span><span class="p-tag">Genkit AI</span><span class="p-tag">Vercel</span></div>
-  </div>
+  <div class="cardswap-wrap reveal">
+    <div class="card-swap-container" id="projectsCardSwap">
+      <div class="card project-card">
+        <div class="glass-edge"></div>
+        <div class="featured-badge">Featured Project</div>
+        <div class="project-card-header"><span class="project-card-num">001 / 2025</span><span class="project-card-arrow">↗</span></div>
+        <h3>CYBER-SPHERE — AI Cyber Safety Platform</h3>
+        <p class="project-desc">A deployed Next.js security toolkit with AI-assisted flows for link scanning, QR checks, malware review, fake-message detection, location safety, deepfake verification, dashboards, and Firebase-backed user surfaces.</p>
+        <div class="project-links"><a class="project-link" href="https://cyber-sphere-enhanced-fixed.vercel.app" target="_blank">Live Vercel</a><a class="project-link" href="https://github.com/Gradientblack9/cyber-sphere-enhanced-fixed" target="_blank">GitHub Repo</a></div>
+        <div class="project-tags"><span class="p-tag">Next.js</span><span class="p-tag">TypeScript</span><span class="p-tag">Firebase</span><span class="p-tag">Genkit AI</span><span class="p-tag">Vercel</span></div>
+      </div>
 
-  <div class="project-card reveal tilt-card">
-    <div class="glass-edge"></div>
-    <div class="project-card-header"><span class="project-card-num">002 / 2025</span><span class="project-card-arrow">↗</span></div>
-    <h3>Pinku Sharma Portfolio — GitHub + Vercel Site</h3>
-    <p class="project-desc">The earlier public portfolio from GitHub and Vercel, now folded into this updated version with live profile links, cleaner project cards, and direct deployment/source access.</p>
-    <div class="project-links"><a class="project-link" href="https://pinku-sharma-portfolio.vercel.app" target="_blank">Live Vercel</a><a class="project-link" href="https://github.com/Gradientblack9/Pinku_Sharma_Portfolio" target="_blank">GitHub Repo</a></div>
-    <div class="project-tags"><span class="p-tag">HTML</span><span class="p-tag">CSS</span><span class="p-tag">Portfolio</span><span class="p-tag">GitHub</span><span class="p-tag">Vercel</span></div>
-  </div>
+      <div class="card project-card">
+        <div class="glass-edge"></div>
+        <div class="project-card-header"><span class="project-card-num">002 / 2025</span><span class="project-card-arrow">↗</span></div>
+        <h3>Pinku Sharma Portfolio — GitHub + Vercel Site</h3>
+        <p class="project-desc">The earlier public portfolio from GitHub and Vercel, now folded into this updated version with live profile links, cleaner project cards, and direct deployment/source access.</p>
+        <div class="project-links"><a class="project-link" href="https://pinku-sharma-portfolio.vercel.app" target="_blank">Live Vercel</a><a class="project-link" href="https://github.com/Gradientblack9/Pinku_Sharma_Portfolio" target="_blank">GitHub Repo</a></div>
+        <div class="project-tags"><span class="p-tag">HTML</span><span class="p-tag">CSS</span><span class="p-tag">Portfolio</span><span class="p-tag">GitHub</span><span class="p-tag">Vercel</span></div>
+      </div>
 
-  <div class="project-card reveal tilt-card">
-    <div class="glass-edge"></div>
-    <div class="project-card-header"><span class="project-card-num">003 / 2025</span><span class="project-card-arrow">↗</span></div>
-    <h3>SahayakAI — WhatsApp AI Assistant for Farmers</h3>
-    <p class="project-desc">A WhatsApp-first assistant that helps rural Indian farmers discover, apply for, and track welfare schemes in simple Hindi. It collects PM-Kisan details one step at a time, validates fields, generates PDFs, and keeps sensitive government-service handoffs human-safe.</p>
-    <div class="project-tags"><span class="p-tag">Node.js</span><span class="p-tag">TypeScript</span><span class="p-tag">WhatsApp API</span><span class="p-tag">pdf-lib</span><span class="p-tag">SDG 1</span><span class="p-tag">SDG 10</span><span class="p-tag">SDG 16</span></div>
+      <div class="card project-card">
+        <div class="glass-edge"></div>
+        <div class="project-card-header"><span class="project-card-num">003 / 2025</span><span class="project-card-arrow">↗</span></div>
+        <h3>SahayakAI — WhatsApp AI Assistant for Farmers</h3>
+        <p class="project-desc">A WhatsApp-first assistant that helps rural Indian farmers discover, apply for, and track welfare schemes in simple Hindi. It collects PM-Kisan details one step at a time, validates fields, generates PDFs, and keeps sensitive government-service handoffs human-safe.</p>
+        <div class="project-tags"><span class="p-tag">Node.js</span><span class="p-tag">TypeScript</span><span class="p-tag">WhatsApp API</span><span class="p-tag">pdf-lib</span><span class="p-tag">SDG 1</span><span class="p-tag">SDG 10</span><span class="p-tag">SDG 16</span></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -988,35 +1022,7 @@ window.addEventListener('load', () => {
 // Fallback
 setTimeout(() => loaderEl.classList.add('hidden'), 3500);
 
-/* ══ CANVAS PARTICLES ══ */
-const canvas = document.getElementById('bg-canvas');
-const ctx = canvas.getContext('2d');
-let particles = [], W, H;
-function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
-resize(); window.addEventListener('resize', () => { resize(); init(); });
-function init() {
-  particles = [];
-  const n = Math.floor(W * H / 22000);
-  for (let i = 0; i < n; i++) {
-    particles.push({ x:Math.random()*W, y:Math.random()*H, r:Math.random()*.9+.2, vx:(Math.random()-.5)*.15, vy:(Math.random()-.5)*.15, op:Math.random()*.22+.04 });
-  }
-}
-init();
-function draw() {
-  ctx.clearRect(0,0,W,H);
-  for (const p of particles) {
-    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
-    ctx.fillStyle=`rgba(192,192,192,${p.op})`; ctx.fill();
-    p.x+=p.vx; p.y+=p.vy;
-    if(p.x<0)p.x=W; if(p.x>W)p.x=0; if(p.y<0)p.y=H; if(p.y>H)p.y=0;
-    for (const q of particles) {
-      const dx=p.x-q.x, dy=p.y-q.y, d=Math.sqrt(dx*dx+dy*dy);
-      if(d<80){ ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.strokeStyle=`rgba(192,192,192,${.045*(1-d/80)})`; ctx.lineWidth=.35; ctx.stroke(); }
-    }
-  }
-  requestAnimationFrame(draw);
-}
-draw();
+/* ══ PRISM BACKGROUND (see module script near end of body) ══ */
 
 /* ══ CURSOR ══ */
 const cur = document.getElementById('cursor'), ring = document.getElementById('cursor-ring');
@@ -1072,6 +1078,379 @@ window.addEventListener('scroll', () => {
   if(orb1) orb1.style.transform = `translateY(${y*0.18}px)`;
   if(orb2) orb2.style.transform = `translateY(${y*0.1}px)`;
 });
+</script>
+
+
+<script>
+/* ══════════════════════════════
+   PROJECT CARD SWAP
+   Ported from React Bits <CardSwap/> (gsap) to vanilla JS
+══════════════════════════════ */
+(function () {
+  function initProjectCardSwap() {
+    const container = document.getElementById('projectsCardSwap');
+    if (!container || typeof gsap === 'undefined') return;
+
+    const cards = Array.from(container.children).filter(el => el.classList.contains('card'));
+    if (cards.length < 2) return;
+
+    const cardDistance = window.innerWidth < 768 ? 28 : 42;
+    const verticalDistance = window.innerWidth < 768 ? 32 : 48;
+    const dropDistance = window.innerWidth < 768 ? 150 : 230;
+    const delay = 5000;
+    const pauseOnHover = true;
+    const skewAmount = 5;
+
+    const config = {
+      ease: 'elastic.out(0.6,0.9)',
+      durDrop: 2,
+      durMove: 2,
+      durReturn: 2,
+      promoteOverlap: 0.9,
+      returnDelay: 0.05
+    };
+
+    const makeSlot = (i, distX, distY, total) => ({
+      x: i * distX,
+      y: -i * distY,
+      z: -i * distX * 1.5,
+      zIndex: total - i
+    });
+
+    const placeNow = (el, slot, skew) =>
+      gsap.set(el, {
+        x: slot.x, y: slot.y, z: slot.z,
+        xPercent: -50, yPercent: -50,
+        skewY: skew,
+        transformOrigin: 'center center',
+        zIndex: slot.zIndex,
+        force3D: true
+      });
+
+    let order = cards.map((_, i) => i);
+    let intervalId = null;
+    let tl = null;
+
+    cards.forEach((card, i) => {
+      placeNow(card, makeSlot(i, cardDistance, verticalDistance, cards.length), skewAmount);
+    });
+
+    function swap() {
+      if (order.length < 2) return;
+      const [front, ...rest] = order;
+      const elFront = cards[front];
+      tl = gsap.timeline();
+
+      tl.to(elFront, { y: `+=${dropDistance}`, duration: config.durDrop, ease: config.ease });
+      tl.addLabel('promote', `-=${config.durDrop * config.promoteOverlap}`);
+
+      rest.forEach((idx, i) => {
+        const el = cards[idx];
+        const slot = makeSlot(i, cardDistance, verticalDistance, cards.length);
+        tl.set(el, { zIndex: slot.zIndex }, 'promote');
+        tl.to(el, { x: slot.x, y: slot.y, z: slot.z, duration: config.durMove, ease: config.ease }, `promote+=${i * 0.15}`);
+      });
+
+      const backSlot = makeSlot(cards.length - 1, cardDistance, verticalDistance, cards.length);
+      tl.addLabel('return', `promote+=${config.durMove * config.returnDelay}`);
+      tl.call(() => gsap.set(elFront, { zIndex: backSlot.zIndex }), undefined, 'return');
+      tl.to(elFront, { x: backSlot.x, y: backSlot.y, z: backSlot.z, duration: config.durReturn, ease: config.ease }, 'return');
+      tl.call(() => { order = [...rest, front]; });
+    }
+
+    function startInterval() {
+      swap();
+      intervalId = window.setInterval(swap, delay);
+    }
+
+    startInterval();
+
+    if (pauseOnHover) {
+      container.addEventListener('mouseenter', () => {
+        tl?.pause();
+        clearInterval(intervalId);
+      });
+      container.addEventListener('mouseleave', () => {
+        tl?.play();
+        intervalId = window.setInterval(swap, delay);
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initProjectCardSwap);
+  } else {
+    initProjectCardSwap();
+  }
+})();
+</script>
+
+<script type="module">
+/* ══════════════════════════════
+   PRISM PAGE BACKGROUND
+   Ported from React Bits <Prism/> (ogl) to vanilla JS
+══════════════════════════════ */
+import { Renderer, Triangle, Program, Mesh } from 'ogl';
+
+function initPrismBackground() {
+  const container = document.getElementById('prism-bg');
+  if (!container) return;
+
+  const opts = {
+    height: 3.5,
+    baseWidth: 5.5,
+    animationType: 'rotate',
+    glow: 0.85,
+    offset: { x: 0, y: 0 },
+    noise: 0.3,
+    transparent: true,
+    scale: 4.6,
+    hueShift: -0.15,
+    colorFrequency: 0.9,
+    saturationOverride: 0.4,
+    hoverStrength: 2,
+    inertia: 0.05,
+    bloom: 0.9,
+    suspendWhenOffscreen: false,
+    timeScale: 0.35
+  };
+
+  const H = Math.max(0.001, opts.height);
+  const BASE_HALF = Math.max(0.001, opts.baseWidth) * 0.5;
+  const GLOW = Math.max(0.0, opts.glow);
+  const NOISE = Math.max(0.0, opts.noise);
+  const offX = opts.offset?.x ?? 0;
+  const offY = opts.offset?.y ?? 0;
+  const SAT = opts.saturationOverride ?? (opts.transparent ? 1.5 : 1);
+  const SCALE = Math.max(0.001, opts.scale);
+  const HUE = opts.hueShift || 0;
+  const CFREQ = Math.max(0.0, opts.colorFrequency || 1);
+  const BLOOM = Math.max(0.0, opts.bloom || 1);
+  const TS = Math.max(0, opts.timeScale || 1);
+
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const renderer = new Renderer({ dpr, alpha: opts.transparent, antialias: false });
+  const gl = renderer.gl;
+  gl.disable(gl.DEPTH_TEST);
+  gl.disable(gl.CULL_FACE);
+  gl.disable(gl.BLEND);
+
+  Object.assign(gl.canvas.style, {
+    position: 'absolute', inset: '0', width: '100%', height: '100%', display: 'block'
+  });
+  container.appendChild(gl.canvas);
+
+  const vertex = `
+    attribute vec2 position;
+    void main() { gl_Position = vec4(position, 0.0, 1.0); }
+  `;
+
+  const fragment = `
+    precision highp float;
+    uniform vec2  iResolution;
+    uniform float iTime;
+    uniform float uHeight;
+    uniform float uBaseHalf;
+    uniform mat3  uRot;
+    uniform int   uUseBaseWobble;
+    uniform float uGlow;
+    uniform vec2  uOffsetPx;
+    uniform float uNoise;
+    uniform float uSaturation;
+    uniform float uHueShift;
+    uniform float uColorFreq;
+    uniform float uBloom;
+    uniform float uCenterShift;
+    uniform float uInvBaseHalf;
+    uniform float uInvHeight;
+    uniform float uMinAxis;
+    uniform float uPxScale;
+    uniform float uTimeScale;
+
+    vec4 tanh4(vec4 x){ vec4 e2x = exp(2.0*x); return (e2x - 1.0) / (e2x + 1.0); }
+    float rand(vec2 co){ return fract(sin(dot(co, vec2(12.9898, 78.233))) * 43758.5453123); }
+
+    float sdOctaAnisoInv(vec3 p){
+      vec3 q = vec3(abs(p.x) * uInvBaseHalf, abs(p.y) * uInvHeight, abs(p.z) * uInvBaseHalf);
+      float m = q.x + q.y + q.z - 1.0;
+      return m * uMinAxis * 0.5773502691896258;
+    }
+    float sdPyramidUpInv(vec3 p){
+      float oct = sdOctaAnisoInv(p);
+      return max(oct, -p.y);
+    }
+    mat3 hueRotation(float a){
+      float c = cos(a), s = sin(a);
+      mat3 W = mat3(0.299,0.587,0.114, 0.299,0.587,0.114, 0.299,0.587,0.114);
+      mat3 U = mat3(0.701,-0.587,-0.114, -0.299,0.413,-0.114, -0.300,-0.588,0.886);
+      mat3 V = mat3(0.168,-0.331,0.500, 0.328,0.035,-0.500, -0.497,0.296,0.201);
+      return W + U * c + V * s;
+    }
+
+    void main(){
+      vec2 f = (gl_FragCoord.xy - 0.5 * iResolution.xy - uOffsetPx) * uPxScale;
+      float z = 5.0;
+      float d = 0.0;
+      vec3 p;
+      vec4 o = vec4(0.0);
+      float centerShift = uCenterShift;
+      float cf = uColorFreq;
+
+      mat2 wob = mat2(1.0);
+      if (uUseBaseWobble == 1) {
+        float t = iTime * uTimeScale;
+        float c0 = cos(t + 0.0);
+        float c1 = cos(t + 33.0);
+        float c2 = cos(t + 11.0);
+        wob = mat2(c0, c1, c2, c0);
+      }
+
+      const int STEPS = 100;
+      for (int i = 0; i < STEPS; i++) {
+        p = vec3(f, z);
+        p.xz = p.xz * wob;
+        p = uRot * p;
+        vec3 q = p;
+        q.y += centerShift;
+        d = 0.1 + 0.2 * abs(sdPyramidUpInv(q));
+        z -= d;
+        o += (sin((p.y + z) * cf + vec4(0.0, 1.0, 2.0, 3.0)) + 1.0) / d;
+      }
+
+      o = tanh4(o * o * (uGlow * uBloom) / 1e5);
+      vec3 col = o.rgb;
+      float n = rand(gl_FragCoord.xy + vec2(iTime));
+      col += (n - 0.5) * uNoise;
+      col = clamp(col, 0.0, 1.0);
+
+      float L = dot(col, vec3(0.2126, 0.7152, 0.0722));
+      col = clamp(mix(vec3(L), col, uSaturation), 0.0, 1.0);
+
+      if (abs(uHueShift) > 0.0001) {
+        col = clamp(hueRotation(uHueShift) * col, 0.0, 1.0);
+      }
+      gl_FragColor = vec4(col, o.a);
+    }
+  `;
+
+  const geometry = new Triangle(gl);
+  const iResBuf = new Float32Array(2);
+  const offsetPxBuf = new Float32Array(2);
+
+  const program = new Program(gl, {
+    vertex, fragment,
+    uniforms: {
+      iResolution: { value: iResBuf },
+      iTime: { value: 0 },
+      uHeight: { value: H },
+      uBaseHalf: { value: BASE_HALF },
+      uUseBaseWobble: { value: 1 },
+      uRot: { value: new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]) },
+      uGlow: { value: GLOW },
+      uOffsetPx: { value: offsetPxBuf },
+      uNoise: { value: NOISE },
+      uSaturation: { value: SAT },
+      uHueShift: { value: HUE },
+      uColorFreq: { value: CFREQ },
+      uBloom: { value: BLOOM },
+      uCenterShift: { value: H * 0.25 },
+      uInvBaseHalf: { value: 1 / BASE_HALF },
+      uInvHeight: { value: 1 / H },
+      uMinAxis: { value: Math.min(BASE_HALF, H) },
+      uPxScale: { value: 1 / ((gl.drawingBufferHeight || 1) * 0.1 * SCALE) },
+      uTimeScale: { value: TS }
+    }
+  });
+  const mesh = new Mesh(gl, { geometry, program });
+
+  const resize = () => {
+    const w = container.clientWidth || 1;
+    const h = container.clientHeight || 1;
+    renderer.setSize(w, h);
+    iResBuf[0] = gl.drawingBufferWidth;
+    iResBuf[1] = gl.drawingBufferHeight;
+    offsetPxBuf[0] = offX * dpr;
+    offsetPxBuf[1] = offY * dpr;
+    program.uniforms.uPxScale.value = 1 / ((gl.drawingBufferHeight || 1) * 0.1 * SCALE);
+  };
+  const ro = new ResizeObserver(resize);
+  ro.observe(container);
+  resize();
+
+  const rotBuf = new Float32Array(9);
+  const t0 = performance.now();
+  let raf = 0;
+
+  const render = t => {
+    const time = (t - t0) * 0.001;
+    program.uniforms.iTime.value = time;
+
+    const tScaled = time * TS;
+    rotBuf[0] = 1; rotBuf[1] = 0; rotBuf[2] = 0;
+    rotBuf[3] = 0; rotBuf[4] = 1; rotBuf[5] = 0;
+    rotBuf[6] = 0; rotBuf[7] = 0; rotBuf[8] = 1;
+    program.uniforms.uRot.value = rotBuf;
+
+    renderer.render({ scene: mesh });
+    raf = requestAnimationFrame(render);
+  };
+  raf = requestAnimationFrame(render);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initPrismBackground);
+} else {
+  initPrismBackground();
+}
+</script>
+
+<script>
+/* ══════════════════════════════
+   HERO NAME — SplitText reveal
+   Ported from React Bits <SplitText/> (gsap) to vanilla JS
+══════════════════════════════ */
+(function () {
+  function initHeroNameSplit() {
+    const el = document.getElementById('heroNameSplit');
+    if (!el || typeof gsap === 'undefined' || typeof SplitText === 'undefined') return;
+
+    gsap.registerPlugin(ScrollTrigger, SplitText);
+
+    const run = () => {
+      const splitInstance = new SplitText(el, {
+        type: 'chars',
+        smartWrap: true,
+        charsClass: 'split-char',
+        reduceWhiteSpace: false
+      });
+
+      gsap.fromTo(
+        splitInstance.chars,
+        { opacity: 0, y: 40 },
+        {
+          opacity: 0.86,
+          y: 0,
+          duration: 1,
+          ease: 'power3.out',
+          stagger: 0.04,
+          scrollTrigger: { trigger: el, start: 'top 90%', once: true }
+        }
+      );
+    };
+
+    if (document.fonts && document.fonts.status !== 'loaded') {
+      document.fonts.ready.then(run);
+    } else {
+      run();
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initHeroNameSplit);
+  } else {
+    initHeroNameSplit();
+  }
+})();
 </script>
 </body>
 </html>
