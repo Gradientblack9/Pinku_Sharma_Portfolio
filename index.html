@@ -16,16 +16,17 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
 <style>
 :root {
   --bg: #050505;
   --surface: #0e0e0e;
   --surface2: #161616;
   --silver: #C0C0C0;
-  --silver-bright: #d6d6d6;
-  --silver-dim: #909090;
-  --text: #C0C0C0;
-  --muted: #444;
+  --silver-bright: #ededed;
+  --silver-dim: #a3a3a3;
+  --text: #d2d2d2;
+  --muted: #7a7a7a;
   --border: rgba(255,255,255,0.07);
   --glass-bg: rgba(255,255,255,0.03);
   --glass-border: rgba(192,192,192,0.12);
@@ -33,11 +34,19 @@
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 html{scroll-behavior:smooth;}
+/* Lenis takes over from native smooth-scroll once it boots */
+html.lenis, html.lenis body{height:auto;}
+html.lenis.lenis-smooth{scroll-behavior:auto !important;}
+html.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain;}
+html.lenis.lenis-stopped{overflow:hidden;}
 body{
   background:var(--bg);color:var(--text);
   font-family:'Syne',sans-serif;
   overflow-x:hidden;cursor:none;
 }
+/* every section gets its own GPU layer so scrolling between
+   them never triggers a full-page repaint */
+section{will-change:transform;transform:translateZ(0);}
 
 /* ══════════════════════════════
    LOADER
@@ -93,7 +102,7 @@ body{
 .loader-name {
   font-family:'DM Mono',monospace;
   font-size:.75rem;letter-spacing:.35em;
-  text-transform:uppercase;color:#333;
+  text-transform:uppercase;color:#4d4d4d;
   overflow:hidden;white-space:nowrap;
   border-right:1px solid var(--silver);
   width:0;animation:typeIn 1.2s steps(14,end) .4s forwards;
@@ -112,7 +121,7 @@ body{
 }
 .loader-pct {
   font-family:'DM Mono',monospace;
-  font-size:.62rem;letter-spacing:.15em;color:#2a2a2a;
+  font-size:.62rem;letter-spacing:.15em;color:#404040;
   margin-top:-.5rem;
 }
 
@@ -141,6 +150,39 @@ body{
   pointer-events:none;z-index:9998;
   transform:translate(-50%,-50%);
   transition:width .3s,height .3s;
+}
+
+/* ══════════════════════════════
+   RED GLOW — top-right ambient accent
+══════════════════════════════ */
+#red-glow{
+  position:fixed;
+  top:-20%;right:-16%;
+  width:58vw;height:58vw;
+  max-width:780px;max-height:780px;
+  min-width:380px;min-height:380px;
+  background:radial-gradient(circle at 50% 50%,
+    rgba(224,42,42,0.55) 0%,
+    rgba(196,32,32,0.30) 32%,
+    rgba(150,20,20,0.10) 55%,
+    rgba(150,20,20,0) 72%);
+  filter:blur(70px);
+  pointer-events:none;
+  z-index:0;
+  mix-blend-mode:screen;
+  animation:redGlowDrift 16s ease-in-out infinite;
+  will-change:transform;
+}
+@keyframes redGlowDrift{
+  0%,100%{transform:translate(0,0) scale(1);}
+  30%{transform:translate(-5%,4%) scale(1.1);}
+  65%{transform:translate(3%,-3%) scale(0.92);}
+}
+@media (prefers-reduced-motion: reduce){
+  #red-glow{animation:none;}
+}
+@media (max-width:640px){
+  #red-glow{width:80vw;height:80vw;top:-14%;right:-22%;filter:blur(50px);}
 }
 
 /* ══════════════════════════════
@@ -307,7 +349,7 @@ nav::after {
 }
 .hero-desc{
   max-width:360px;font-family:'DM Mono',monospace;
-  font-size:.86rem;color:#555;line-height:1.8;font-weight:300;
+  font-size:.86rem;color:#b8b8b8;line-height:1.8;font-weight:300;
 }
 .hero-desc em{color:var(--silver-dim);font-style:normal;}
 
@@ -356,7 +398,7 @@ nav::after {
   text-transform:uppercase;color:#2e2e2e;
   display:flex;align-items:center;gap:1.2rem;flex-shrink:0;
 }
-.marquee-item span{color:#444;}
+.marquee-item span{color:#767676;}
 
 /* ══════════════════════════════
    SECTION BASE
@@ -417,7 +459,7 @@ section{position:relative;z-index:1;}
 .about-contact-list{display:flex;flex-direction:column;gap:.65rem;}
 .about-contact-item{
   display:flex;align-items:center;gap:.75rem;
-  font-family:'DM Mono',monospace;font-size:.78rem;color:#444;
+  font-family:'DM Mono',monospace;font-size:.78rem;color:#9a9a9a;
   transition:color .3s;position:relative;z-index:2;
 }
 .about-contact-item:hover{color:var(--silver);}
@@ -432,13 +474,13 @@ section{position:relative;z-index:1;}
   font-size:clamp(1.8rem,3.5vw,3rem);font-weight:800;
   letter-spacing:-.03em;line-height:1.1;margin-bottom:1.5rem;color:var(--text);
 }
-.about-right p{font-family:'DM Mono',monospace;font-size:.86rem;color:#555;line-height:1.85;margin-bottom:1rem;}
+.about-right p{font-family:'DM Mono',monospace;font-size:.86rem;color:#b8b8b8;line-height:1.85;margin-bottom:1rem;}
 .about-right p em{color:var(--silver-dim);font-style:normal;}
 .sdg-chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.2rem;}
 .sdg-chip{
   font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.06em;
   padding:.28rem .9rem;
-  border:1px solid rgba(192,192,192,0.08);border-radius:999px;color:#444;
+  border:1px solid rgba(192,192,192,0.08);border-radius:999px;color:#8f8f8f;
   background:rgba(192,192,192,0.02);backdrop-filter:blur(8px);
   transition:border-color .3s,color .3s,box-shadow .3s;
   position:relative;overflow:hidden;cursor:default;
@@ -453,58 +495,76 @@ section{position:relative;z-index:1;}
 .sdg-chip:hover::before{opacity:1;background-position:200% 0;}
 
 /* ══════════════════════════════
-   SKILLS
+   SKILLS — floating logo field
 ══════════════════════════════ */
-#skills{padding:5rem 3rem;border-top:1px solid var(--border);}
-.skills-grid{
-  margin-top:2.5rem;
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
-  gap:1px;border:1px solid var(--border);background:var(--border);
-  perspective:800px;
+#skills{padding:5rem 3rem;border-top:1px solid var(--border);overflow:hidden;}
+.skills-field{
+  margin-top:3rem;
+  display:flex;flex-wrap:wrap;justify-content:center;
+  gap:1.7rem 2.1rem;padding:1.5rem 0 .5rem;
+  perspective:1000px;
 }
-.skill-cell{
-  background:var(--bg);padding:1.6rem;
-  display:flex;flex-direction:column;gap:.8rem;
-  transition:background .3s,transform .2s;
-  position:relative;overflow:hidden;
-  transform-style:preserve-3d;
+.skill-orb-wrap{transform-style:preserve-3d;}
+.skill-orb{
+  --brand:#C0C0C0;
+  position:relative;width:116px;
+  display:flex;flex-direction:column;align-items:center;gap:.65rem;
+  padding:1.5rem 1rem 1.25rem;
+  border-radius:20px;
+  background:var(--glass-bg);
+  border:1px solid var(--glass-border);
+  backdrop-filter:blur(18px) saturate(1.5);
+  -webkit-backdrop-filter:blur(18px) saturate(1.5);
+  cursor:default;overflow:hidden;
+  animation:skillFloat var(--fd,6s) ease-in-out infinite;
+  animation-delay:var(--delay,0s);
+  transition:transform .4s cubic-bezier(.16,1,.3,1),border-color .4s,background .4s,box-shadow .4s;
+  will-change:transform;
 }
-.skill-cell::before {
-  content:'';position:absolute;inset:0;
-  background:rgba(16,16,16,0.6);
-  backdrop-filter:blur(4px);
-  opacity:0;transition:opacity .3s;z-index:0;
+.skill-orb::before{
+  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(155deg,rgba(255,255,255,0.07),transparent 50%);
 }
-/* prism sweep */
-.skill-cell::after{
-  content:'';position:absolute;inset:0;
-  background:linear-gradient(120deg,
-    transparent 0%,
-    rgba(192,192,192,0.02) 35%,rgba(210,220,255,0.08) 50%,
-    rgba(192,192,192,0.02) 65%,transparent 100%);
-  background-size:300% 100%;background-position:-100% 0;
-  opacity:0;transition:opacity .3s,background-position .7s cubic-bezier(.25,1,.5,1);
-  pointer-events:none;z-index:3;
+.skill-orb-icon{
+  position:relative;z-index:2;
+  width:36px;height:36px;display:flex;align-items:center;justify-content:center;
+  filter:drop-shadow(0 0 0 transparent);
+  transition:filter .45s;
 }
-.skill-cell:hover{background:var(--surface2);}
-.skill-cell:hover::before{opacity:1;}
-.skill-cell:hover::after{opacity:1;background-position:200% 0;}
-.skill-cell>*{position:relative;z-index:2;}
-.skill-cell-name{
-  font-family:'DM Mono',monospace;font-size:.8rem;color:#555;
-  letter-spacing:.04em;transition:color .3s;
+.skill-orb-icon img{width:100%;height:100%;display:block;opacity:.78;transition:opacity .4s,transform .4s;}
+.skill-orb-name{
+  position:relative;z-index:2;
+  font-family:'DM Mono',monospace;font-size:.68rem;color:var(--silver-dim);
+  letter-spacing:.02em;text-align:center;line-height:1.3;transition:color .35s;
 }
-.skill-cell:hover .skill-cell-name{color:var(--silver);}
-.skill-bar-bg{height:1px;background:rgba(255,255,255,0.05);border-radius:999px;overflow:hidden;}
-.skill-bar-fill{
-  height:100%;
-  background:linear-gradient(to right,#333,#C0C0C0,#d6d6d6);
-  border-radius:999px;width:0;
-  transition:width 1.3s cubic-bezier(.16,1,.3,1);
-  box-shadow:0 0 6px rgba(192,192,192,0.3);
+.skill-orb-tag{
+  position:relative;z-index:2;
+  font-family:'DM Mono',monospace;font-size:.55rem;color:#333;
+  letter-spacing:.08em;text-transform:uppercase;transition:color .35s;
 }
-.skill-meta{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:.62rem;color:#2e2e2e;}
-.skill-cell:hover .skill-meta{color:var(--silver-dim);}
+.skill-orb:hover{
+  animation-play-state:paused;
+  transform:translateY(-9px) scale(1.045);
+  border-color:rgba(210,210,230,0.35);
+  background:rgba(255,255,255,0.045);
+  box-shadow:0 18px 38px -14px rgba(0,0,0,0.65),0 0 22px -6px var(--brand);
+}
+.skill-orb:hover .skill-orb-icon{filter:drop-shadow(0 0 12px var(--brand));}
+.skill-orb:hover .skill-orb-icon img{opacity:1;transform:scale(1.08);}
+.skill-orb:hover .skill-orb-name{color:var(--silver-bright);}
+.skill-orb:hover .skill-orb-tag{color:var(--silver-dim);}
+
+@keyframes skillFloat{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(var(--fy,-10px));}
+}
+@media (prefers-reduced-motion: reduce){
+  .skill-orb{animation:none;}
+}
+@media (max-width:640px){
+  .skill-orb{width:92px;padding:1.15rem .7rem 1rem;}
+  .skills-field{gap:1.1rem 1.3rem;}
+}
 
 /* ══════════════════════════════
    STATS — deep glass panels
@@ -556,7 +616,7 @@ section{position:relative;z-index:1;}
 }
 .stat-box:hover .stat-num{background-position:right center;}
 .stat-label{
-  font-family:'DM Mono',monospace;font-size:.68rem;color:#2a2a2a;
+  font-family:'DM Mono',monospace;font-size:.68rem;color:#b0b0b0;
   letter-spacing:.1em;text-transform:uppercase;transition:color .3s;
   position:relative;z-index:2;
 }
@@ -615,25 +675,25 @@ section{position:relative;z-index:1;}
 .project-card:hover .glass-edge{opacity:1;}
 
 .project-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;position:relative;z-index:5;}
-.project-card-num{font-family:'DM Mono',monospace;font-size:.62rem;color:#2a2a2a;letter-spacing:.15em;}
-.project-card-arrow{font-size:1.1rem;color:#1e1e1e;transition:color .3s,transform .3s,text-shadow .3s;}
+.project-card-num{font-family:'DM Mono',monospace;font-size:.62rem;color:#5a5a5a;letter-spacing:.15em;}
+.project-card-arrow{font-size:1.1rem;color:#4a4a4a;transition:color .3s,transform .3s,text-shadow .3s;}
 .project-card:hover .project-card-arrow{color:var(--silver-bright);transform:translate(4px,-4px);text-shadow:0 0 12px rgba(192,192,192,0.5);}
 .project-card h3{
-  font-size:1.3rem;font-weight:700;letter-spacing:-.02em;margin-bottom:.6rem;color:#666;
+  font-size:1.3rem;font-weight:700;letter-spacing:-.02em;margin-bottom:.6rem;color:#e6e6e6;
   transition:color .3s,text-shadow .3s;position:relative;z-index:5;
 }
 .project-card:hover h3{color:var(--silver-bright);text-shadow:0 0 20px rgba(192,192,192,0.15);}
 .project-desc{
-  font-family:'DM Mono',monospace;font-size:.82rem;color:#3a3a3a;line-height:1.8;
+  font-family:'DM Mono',monospace;font-size:.82rem;color:#9c9c9c;line-height:1.8;
   margin-bottom:1.2rem;transition:color .3s;position:relative;z-index:5;
 }
-.project-card:hover .project-desc{color:#606060;}
+.project-card:hover .project-desc{color:#e0e0e0;}
 .project-desc em{color:var(--silver-dim);font-style:normal;}
 .project-tags{display:flex;flex-wrap:wrap;gap:.4rem;position:relative;z-index:5;}
 .project-links{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1.2rem;position:relative;z-index:5;}
 .project-link{
   font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;
-  color:#383838;text-decoration:none;padding:.42rem .85rem;border:1px solid rgba(255,255,255,0.045);
+  color:#7e7e7e;text-decoration:none;padding:.42rem .85rem;border:1px solid rgba(255,255,255,0.045);
   border-radius:999px;background:rgba(255,255,255,0.015);
   transition:color .3s,border-color .3s,background .3s,box-shadow .3s;
 }
@@ -641,7 +701,7 @@ section{position:relative;z-index:1;}
 .project-link:hover{color:var(--silver-bright)!important;border-color:rgba(192,192,192,0.35)!important;box-shadow:0 0 16px rgba(192,192,192,0.06);}
 .p-tag{
   font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;
-  padding:.25rem .7rem;border:1px solid rgba(255,255,255,0.04);border-radius:999px;color:#2e2e2e;
+  padding:.25rem .7rem;border:1px solid rgba(255,255,255,0.04);border-radius:999px;color:#707070;
   transition:border-color .3s,color .3s,background .3s;
   background:rgba(255,255,255,0.01);backdrop-filter:blur(4px);
 }
@@ -650,7 +710,7 @@ section{position:relative;z-index:1;}
   font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;
   padding:.28rem .9rem;
   background:rgba(192,192,192,0.03);border:1px solid rgba(192,192,192,0.08);border-radius:999px;
-  color:#444;display:inline-flex;align-items:center;gap:.45rem;margin-bottom:1rem;
+  color:#8f8f8f;display:inline-flex;align-items:center;gap:.45rem;margin-bottom:1rem;
   transition:border-color .3s,color .3s,box-shadow .3s;
   position:relative;z-index:5;backdrop-filter:blur(8px);
 }
@@ -714,12 +774,12 @@ section{position:relative;z-index:1;}
 .edu-card:hover{border-color:rgba(192,192,192,0.16);background:rgba(16,16,16,0.85);box-shadow:0 10px 40px rgba(0,0,0,0.5);}
 .edu-card:hover::before{opacity:1;background-position:100% 100%;}
 .edu-card:hover::after{opacity:1;}
-.edu-year{font-family:'DM Mono',monospace;font-size:.68rem;color:#3a3a3a;letter-spacing:.15em;margin-bottom:.7rem;transition:color .3s;position:relative;z-index:2;}
+.edu-year{font-family:'DM Mono',monospace;font-size:.68rem;color:#767676;letter-spacing:.15em;margin-bottom:.7rem;transition:color .3s;position:relative;z-index:2;}
 .edu-card:hover .edu-year{color:var(--silver-dim);}
-.edu-card h3{font-size:1.05rem;font-weight:700;margin-bottom:.3rem;color:#555;transition:color .3s;position:relative;z-index:2;}
+.edu-card h3{font-size:1.05rem;font-weight:700;margin-bottom:.3rem;color:#dcdcdc;transition:color .3s;position:relative;z-index:2;}
 .edu-card:hover h3{color:var(--silver);}
-.edu-card p{font-family:'DM Mono',monospace;font-size:.78rem;color:#3a3a3a;line-height:1.65;transition:color .3s;position:relative;z-index:2;}
-.edu-card:hover p{color:#555;}
+.edu-card p{font-family:'DM Mono',monospace;font-size:.78rem;color:#9c9c9c;line-height:1.65;transition:color .3s;position:relative;z-index:2;}
+.edu-card:hover p{color:#d4d4d4;}
 
 .cert-list{display:flex;flex-direction:column;gap:.4rem;margin-top:1.5rem;}
 .cert-item{
@@ -739,7 +799,7 @@ section{position:relative;z-index:1;}
 .cert-item:hover::after{opacity:1;background-position:200% 0;}
 .cert-dot{width:4px;height:4px;border-radius:50%;background:#1e1e1e;flex-shrink:0;transition:background .3s,box-shadow .3s;position:relative;z-index:2;}
 .cert-item:hover .cert-dot{background:var(--silver-dim);box-shadow:0 0 5px rgba(192,192,192,0.4);}
-.cert-name{font-family:'DM Mono',monospace;font-size:.78rem;color:#3a3a3a;letter-spacing:.02em;transition:color .3s;position:relative;z-index:2;}
+.cert-name{font-family:'DM Mono',monospace;font-size:.78rem;color:#949494;letter-spacing:.02em;transition:color .3s;position:relative;z-index:2;}
 .cert-item:hover .cert-name{color:var(--silver);}
 
 /* ══════════════════════════════
@@ -755,7 +815,7 @@ section{position:relative;z-index:1;}
   -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
   background-size:200% auto;animation:silverShift 5s ease infinite;
 }
-.contact-sub{font-family:'DM Mono',monospace;font-size:.85rem;color:#3a3a3a;margin-bottom:3rem;}
+.contact-sub{font-family:'DM Mono',monospace;font-size:.85rem;color:#adadad;margin-bottom:3rem;}
 .contact-sub a{color:var(--silver-dim);text-decoration:none;transition:color .3s;}
 .contact-sub a:hover{color:var(--silver-bright);}
 .cta-row{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;}
@@ -786,7 +846,7 @@ section{position:relative;z-index:1;}
 .cta-btn:hover::after{opacity:1;background-position:200% 0;}
 .cta-btn:hover{color:var(--silver-bright);border-color:rgba(192,192,192,0.35);box-shadow:0 0 24px rgba(192,192,192,0.06),inset 0 1px 0 rgba(255,255,255,0.05);}
 .cta-btn span{position:relative;z-index:1;}
-.cta-btn.ghost{border-color:rgba(255,255,255,0.04);color:#333;}
+.cta-btn.ghost{border-color:rgba(255,255,255,0.04);color:#8f8f8f;}
 .cta-btn.ghost:hover{color:var(--silver);border-color:rgba(192,192,192,0.18);}
 
 /* ══════════════════════════════
@@ -795,7 +855,7 @@ section{position:relative;z-index:1;}
 footer{
   padding:1.8rem 3rem;border-top:1px solid var(--border);
   display:flex;justify-content:space-between;align-items:center;
-  font-family:'DM Mono',monospace;font-size:.7rem;color:#222;
+  font-family:'DM Mono',monospace;font-size:.7rem;color:#3d3d3d;
   position:relative;z-index:1;letter-spacing:.04em;
 }
 
@@ -834,6 +894,7 @@ footer{
 </div>
 
 <div id="prism-bg"></div>
+<div id="red-glow"></div>
 <div id="cursor"></div>
 <div id="cursor-ring"></div>
 
@@ -856,7 +917,7 @@ footer{
   <h1 class="hero-name-split" id="heroNameSplit">PINKU SHARMA</h1>
   <div class="hero-bottom">
     <p class="hero-desc">
-      First-year CS student building <em>AI-powered tools</em> for underserved communities.<br>
+      Third-year CS student building <em>AI-powered tools</em> for underserved communities.<br>
       Python · React · Claude AI · WhatsApp API
     </p>
     <div class="hero-links">
@@ -890,7 +951,7 @@ footer{
   <div class="about-right reveal">
     <p class="section-label">// About Me</p>
     <h2>AI for the<br>Real World</h2>
-    <p>I'm a first-year <em>B.Tech Computer Science</em> student at SAITM, Gurugram — obsessed with building technology that actually matters to people.</p>
+    <p>I'm a third-year <em>B.Tech Computer Science</em> student at SAITM, Gurugram — obsessed with building technology that actually matters to people.</p>
     <p>My flagship project <em>SahayakAI</em> proves the point: a WhatsApp bot that helps Indian farmers access government welfare schemes in plain Hindi — no literacy barrier, no app, no portal needed.</p>
     <p>I care about <em>SDG 1 (No Poverty)</em>, SDG 10, and SDG 16 — and I code with that mission in mind.</p>
     <div class="sdg-chips">
@@ -904,16 +965,7 @@ footer{
 <!-- SKILLS -->
 <section id="skills">
   <p class="section-label reveal">// Technical Skills</p>
-  <div class="skills-grid">
-    <div class="skill-cell reveal"><div class="skill-cell-name">Python</div><div class="skill-bar-bg"><div class="skill-bar-fill" data-pct="90"></div></div><div class="skill-meta"><span>Core Language</span><span>90%</span></div></div>
-    <div class="skill-cell reveal reveal-delay-1"><div class="skill-cell-name">Claude AI / Prompt Engineering</div><div class="skill-bar-bg"><div class="skill-bar-fill" data-pct="85"></div></div><div class="skill-meta"><span>AI Integration</span><span>85%</span></div></div>
-    <div class="skill-cell reveal reveal-delay-2"><div class="skill-cell-name">JavaScript</div><div class="skill-bar-bg"><div class="skill-bar-fill" data-pct="78"></div></div><div class="skill-meta"><span>Web Dev</span><span>78%</span></div></div>
-    <div class="skill-cell reveal reveal-delay-3"><div class="skill-cell-name">React / Node.js</div><div class="skill-bar-bg"><div class="skill-bar-fill" data-pct="72"></div></div><div class="skill-meta"><span>Full Stack</span><span>72%</span></div></div>
-    <div class="skill-cell reveal"><div class="skill-cell-name">HTML / CSS</div><div class="skill-bar-bg"><div class="skill-bar-fill" data-pct="80"></div></div><div class="skill-meta"><span>Frontend</span><span>80%</span></div></div>
-    <div class="skill-cell reveal reveal-delay-1"><div class="skill-cell-name">SQL / DBMS</div><div class="skill-bar-bg"><div class="skill-bar-fill" data-pct="75"></div></div><div class="skill-meta"><span>Database</span><span>75%</span></div></div>
-    <div class="skill-cell reveal reveal-delay-2"><div class="skill-cell-name">Data Structures</div><div class="skill-bar-bg"><div class="skill-bar-fill" data-pct="70"></div></div><div class="skill-meta"><span>CS Fundamentals</span><span>70%</span></div></div>
-    <div class="skill-cell reveal reveal-delay-3"><div class="skill-cell-name">Git · WhatsApp API · pdf-lib</div><div class="skill-bar-bg"><div class="skill-bar-fill" data-pct="80"></div></div><div class="skill-meta"><span>Tools &amp; APIs</span><span>80%</span></div></div>
-  </div>
+  <div class="skills-field" id="skillsField"></div>
 </section>
 
 <!-- STATS -->
@@ -968,7 +1020,7 @@ footer{
     <div class="edu-card">
       <div class="edu-year">Sep 2024 — Aug 2028</div>
       <h3>B.Tech — Computer Science Engineering</h3>
-      <p>SAITM, Gurugram, Haryana<br>First-year student specializing in AI-powered applications and full-stack development.</p>
+      <p>SAITM, Gurugram, Haryana<br>Third-year student specializing in AI-powered applications and full-stack development.</p>
     </div>
   </div>
   <div class="reveal">
@@ -1003,6 +1055,47 @@ footer{
 </footer>
 
 <script>
+/* ══════════════════════════════
+   LENIS — buttery-smooth, GPU-driven
+   scrolling + fast section transitions
+══════════════════════════════ */
+let lenis;
+(function initLenis(){
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (typeof Lenis === 'undefined' || reduceMotion) return;
+
+  lenis = new Lenis({
+    duration: 1.0,                 // fast, not draggy
+    easing: t => 1 - Math.pow(1 - t, 4), // quartic-out — quick settle
+    smoothWheel: true,
+    wheelMultiplier: 1.05,
+    touchMultiplier: 1.3,
+    syncTouch: false
+  });
+
+  // Drive Lenis from the same rAF tick GSAP already uses — one clock,
+  // zero jank, and ScrollTrigger stays perfectly in sync with it.
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+  gsap.ticker.lagSmoothing(0);
+
+  // Snappy nav + in-page anchor links: short, decisive easing
+  // instead of the browser's slower native smooth-scroll.
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', (e) => {
+      const id = link.getAttribute('href');
+      const target = id.length > 1 ? document.querySelector(id) : null;
+      if (!target) return;
+      e.preventDefault();
+      lenis.scrollTo(target, {
+        duration: 0.9,
+        easing: t => 1 - Math.pow(1 - t, 3),
+        offset: -70
+      });
+    });
+  });
+})();
+
 /* ══ LOADER ══ */
 let pct = 0;
 const pctEl = document.getElementById('loader-pct');
@@ -1029,10 +1122,11 @@ const cur = document.getElementById('cursor'), ring = document.getElementById('c
 let cx=0, cy=0, rx=0, ry=0;
 document.addEventListener('mousemove', e => { cx=e.clientX; cy=e.clientY; cur.style.left=cx+'px'; cur.style.top=cy+'px'; });
 (function lr() { rx+=(cx-rx)*.1; ry+=(cy-ry)*.1; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(lr); })();
-document.querySelectorAll('a,button,.project-card,.skill-cell,.stat-box,.cert-item,.sdg-chip,.hero-glass-pill,.cta-btn').forEach(el => {
+function bindCursorHover(el){
   el.addEventListener('mouseenter', () => { cur.style.width='5px'; cur.style.height='5px'; ring.style.width='52px'; ring.style.height='52px'; cur.style.boxShadow='0 0 16px rgba(192,192,192,0.95)'; });
   el.addEventListener('mouseleave', () => { cur.style.width='10px'; cur.style.height='10px'; ring.style.width='34px'; ring.style.height='34px'; cur.style.boxShadow='0 0 8px rgba(192,192,192,0.6)'; });
-});
+}
+document.querySelectorAll('a,button,.project-card,.skill-orb,.stat-box,.cert-item,.sdg-chip,.hero-glass-pill,.cta-btn').forEach(bindCursorHover);
 
 /* ══ 3D TILT on project cards ══ */
 document.querySelectorAll('.tilt-card').forEach(card => {
@@ -1055,12 +1149,51 @@ const track = document.getElementById('marquee-track');
   el.innerHTML=`${s} <span>◈</span>`; track.appendChild(el);
 });
 
+/* ══ SKILLS — floating logo cards, generated + individually animated ══ */
+const skillData = [
+  { name:'Python',            tag:'Core Language',   slug:'python',            brand:'#3776AB' },
+  { name:'JavaScript',        tag:'Web Dev',          slug:'javascript',        brand:'#F7DF1E' },
+  { name:'React',             tag:'Frontend',         slug:'react',             brand:'#61DAFB' },
+  { name:'Node.js',           tag:'Backend',          slug:'nodedotjs',         brand:'#5FA04E' },
+  { name:'HTML5',             tag:'Markup',           slug:'html5',             brand:'#E34F26' },
+  { name:'CSS3',              tag:'Styling',          slug:'css3',              brand:'#1572B6' },
+  { name:'Git',               tag:'Version Control',  slug:'git',               brand:'#F05032' },
+  { name:'Claude AI',         tag:'AI Integration',   slug:'anthropic',         brand:'#D97757' },
+  { name:'MySQL',             tag:'Database',         slug:'mysql',             brand:'#4479A1' },
+  { name:'WhatsApp API',      tag:'Messaging',        slug:'whatsapp',          brand:'#25D366' },
+  { name:'DSA',               tag:'CS Fundamentals',  slug:'leetcode',          brand:'#FFA116' },
+  { name:'pdf-lib',           tag:'Document Gen',     slug:'adobeacrobatreader',brand:'#DC241F' }
+];
+const skillsField = document.getElementById('skillsField');
+if (skillsField) {
+  skillData.forEach((s, i) => {
+    const delayMod = i % 4;
+    const wrap = document.createElement('div');
+    wrap.className = `skill-orb-wrap reveal${delayMod ? ' reveal-delay-' + delayMod : ''}`;
+
+    const orb = document.createElement('div');
+    orb.className = 'skill-orb';
+    orb.style.setProperty('--brand', s.brand);
+    orb.style.setProperty('--fd', (5 + (i % 5) * 0.7).toFixed(1) + 's');
+    orb.style.setProperty('--fy', (i % 2 === 0 ? -1 : 1) * (8 + (i % 4) * 3) + 'px');
+    orb.style.setProperty('animation-delay', (-(i * 0.55)).toFixed(2) + 's');
+
+    orb.innerHTML = `
+      <div class="skill-orb-icon"><img src="https://cdn.simpleicons.org/${s.slug}/C0C0C0" alt="${s.name} logo" width="36" height="36" loading="lazy"></div>
+      <span class="skill-orb-name">${s.name}</span>
+      <span class="skill-orb-tag">${s.tag}</span>
+    `;
+    wrap.appendChild(orb);
+    skillsField.appendChild(wrap);
+    if (typeof bindCursorHover === 'function') bindCursorHover(orb);
+  });
+}
+
 /* ══ SCROLL REVEAL + STAT COUNT + SKILL BARS ══ */
 const obs = new IntersectionObserver(entries => {
   entries.forEach(e => {
     if(!e.isIntersecting) return;
     e.target.classList.add('visible');
-    e.target.querySelectorAll('.skill-bar-fill').forEach(b => b.style.width = b.dataset.pct+'%');
     const n = e.target.querySelector('.stat-num[data-count]');
     if(n) {
       const tgt=+n.dataset.count; let curr=0; const step=tgt/55;
