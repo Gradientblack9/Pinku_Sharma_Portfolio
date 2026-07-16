@@ -878,7 +878,8 @@ footer{
 /* Mobile-first performance and layout refinements */
 @media (max-width:768px){
   html{scroll-behavior:smooth;} body{cursor:auto;} section{will-change:auto;transform:none;}
-  #loader,#cursor,#cursor-ring,#prism-bg,.orb{display:none;}
+  #loader,#cursor,#cursor-ring,.orb{display:none;}
+  #prism-bg{display:block;opacity:.42;}
   #red-glow{display:none;}
   .glass,nav,.about-contact-card,.skill-orb,.stat-box,.project-card,.edu-card,.cert-item,.cta-btn,.sdg-chip,.p-tag,.featured-badge,.hero-glass-pill{backdrop-filter:none;-webkit-backdrop-filter:none;}
   nav{padding:.95rem 1.25rem;gap:.75rem;} .nav-logo{font-size:.72rem;white-space:nowrap;} .nav-links{gap:.65rem;min-width:0;} .nav-links a{font-size:.56rem;letter-spacing:.04em;}
@@ -1361,7 +1362,7 @@ if (!window.matchMedia('(max-width: 768px), (prefers-reduced-motion: reduce)').m
 async function initGrainientBackground() {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const compactViewport = window.matchMedia('(max-width: 768px)').matches;
-  if (reduceMotion || compactViewport) return;
+  if (reduceMotion) return;
 
   const container = document.getElementById('prism-bg');
   if (!container) return;
@@ -1427,7 +1428,7 @@ async function initGrainientBackground() {
   `;
 
   const renderer = new Renderer({
-    dpr: Math.min(window.devicePixelRatio || 1, 1.5),
+    dpr: compactViewport ? 1 : Math.min(window.devicePixelRatio || 1, 1.5),
     alpha: true,
     antialias: false
   });
@@ -1448,8 +1449,8 @@ async function initGrainientBackground() {
     uniforms: {
       iResolution: { value: new Float32Array([1, 1]) },
       iTime: { value: 0 },
-      uTimeSpeed: { value: 0.24 },
-      uGrainAmount: { value: 0.045 },
+      uTimeSpeed: { value: compactViewport ? 0.1 : 0.24 },
+      uGrainAmount: { value: compactViewport ? 0.025 : 0.045 },
       uColor1: { value: new Float32Array([0.09, 0.12, 0.12]) },
       uColor2: { value: new Float32Array([0.17, 0.045, 0.06]) },
       uColor3: { value: new Float32Array([0.008, 0.008, 0.01]) }
@@ -1469,12 +1470,13 @@ async function initGrainientBackground() {
 
   let raf = 0;
   let lastFrame = 0;
+  const frameInterval = compactViewport ? 83 : 33;
   let running = !document.hidden;
   const startedAt = performance.now();
 
   const render = now => {
     if (!running) return;
-    if (now - lastFrame >= 33) {
+    if (now - lastFrame >= frameInterval) {
       program.uniforms.iTime.value = (now - startedAt) * 0.001;
       renderer.render({ scene: mesh });
       lastFrame = now;
