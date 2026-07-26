@@ -874,6 +874,69 @@ footer{
 .reveal-delay-1{transition-delay:.1s;}
 .reveal-delay-2{transition-delay:.2s;}
 .reveal-delay-3{transition-delay:.3s;}
+
+/* Mobile-first performance pass: retain the visual language without keeping
+   expensive compositing, WebGL and continuous animations alive on touch screens. */
+@media (max-width: 768px), (pointer: coarse){
+  html{scroll-behavior:auto;}
+  body{cursor:auto;}
+  section{will-change:auto;transform:none;}
+  #cursor,#cursor-ring{display:none!important;}
+  #prism-bg{display:none;}
+  #red-glow{opacity:.55;filter:blur(42px);animation:none;}
+  nav{padding:.95rem 1rem;background:rgba(3,3,3,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}
+  .nav-logo{font-size:.86rem;}
+  .nav-links{gap:1rem;}
+  .nav-links a{font-size:.62rem;letter-spacing:.06em;}
+  #hero{min-height:100svh;padding:0 1.25rem 3rem;}
+  .hero-tag{font-size:.62rem;letter-spacing:.11em;}
+  .hero-bottom{display:block;}
+  .hero-links{margin-top:1.4rem;gap:.45rem;flex-wrap:wrap;}
+  .hero-glass-pill{padding:.5rem .72rem;font-size:.62rem;backdrop-filter:none;-webkit-backdrop-filter:none;}
+  .orb{filter:blur(55px);animation:none;}
+  .marquee-track{animation-duration:34s;}
+  #about,#skills,#projects,#education,#contact{padding:4rem 1.25rem;}
+  #about,#education{grid-template-columns:1fr;gap:3rem;}
+  .about-contact-card,.edu-card,.cert-item,.stat-box,.project-card{backdrop-filter:none;-webkit-backdrop-filter:none;}
+  .stats-row{grid-template-columns:repeat(2,1fr);}
+  .stat-box{padding:1.6rem 1.15rem;}
+  .stat-box:nth-child(2){border-right:none;}
+  .stat-box:nth-child(-n+2){border-bottom:1px solid var(--border);}
+  .stat-num{font-size:2.35rem;}
+
+  /* Simple rounded-square skill tiles: no floating layers or remote logos. */
+  .skills-field{justify-content:start;gap:.7rem;margin-top:1.6rem;padding:0;perspective:none;}
+  .skill-orb-wrap{width:calc(50% - .35rem);transform:none!important;}
+  .skill-orb{width:100%;min-height:112px;padding:1rem;border-radius:16px;gap:.45rem;animation:none;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;}
+  .skill-orb::before{opacity:.65;}
+  .skill-orb-icon{display:none;}
+  .skill-orb-name{font-size:.78rem;color:var(--silver-bright);}
+  .skill-orb-tag{font-size:.52rem;color:var(--silver-dim);}
+  .skill-orb:active{transform:scale(.98);border-color:rgba(210,210,230,.3);}
+
+  /* Projects become readable, touch-friendly cards instead of an animated stack. */
+  .cardswap-wrap{height:auto;overflow:visible;perspective:none;}
+  .card-swap-container{position:static;width:100%;height:auto;transform:none;perspective:none;display:grid;gap:.85rem;}
+  .card-swap-container .card{position:relative;top:auto;left:auto;width:100%;height:auto;transform:none!important;z-index:auto!important;border-radius:16px;padding:1.35rem;}
+  .project-card{cursor:default;}
+  .project-card::after,.project-card::before,.project-card .glass-edge{display:none;}
+  .project-card-header{margin-bottom:.75rem;}
+  .project-card h3{font-size:1.05rem;}
+  .project-desc{font-size:.75rem;line-height:1.65;}
+  .project-links{margin-bottom:1rem;}
+  .project-link{padding:.5rem .7rem;font-size:.58rem;}
+  .p-tag{font-size:.54rem;}
+  .featured-badge::before{animation:none;}
+  footer{padding:1.25rem;display:flex;flex-direction:column;gap:.45rem;text-align:center;}
+  .reveal{transform:translateY(16px);transition-duration:.5s;}
+}
+
+@media (max-width: 380px){
+  .nav-links a:nth-child(3){display:none;}
+  .hero-name-split{font-size:2.75rem;}
+  .skill-orb-wrap{width:100%;}
+}
+
 </style>
 </head>
 <body>
@@ -1062,7 +1125,8 @@ footer{
 let lenis;
 (function initLenis(){
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (typeof Lenis === 'undefined' || reduceMotion) return;
+  const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
+  if (typeof Lenis === 'undefined' || reduceMotion || isTouchDevice) return;
 
   lenis = new Lenis({
     duration: 1.0,                 // fast, not draggy
@@ -1117,8 +1181,10 @@ setTimeout(() => loaderEl.classList.add('hidden'), 3500);
 
 /* ══ PRISM BACKGROUND (see module script near end of body) ══ */
 
-/* ══ CURSOR ══ */
+/* ══ CURSOR (desktop only) ══ */
+const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
 const cur = document.getElementById('cursor'), ring = document.getElementById('cursor-ring');
+if (!isTouchDevice) {
 let cx=0, cy=0, rx=0, ry=0;
 document.addEventListener('mousemove', e => { cx=e.clientX; cy=e.clientY; cur.style.left=cx+'px'; cur.style.top=cy+'px'; });
 (function lr() { rx+=(cx-rx)*.1; ry+=(cy-ry)*.1; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(lr); })();
@@ -1127,6 +1193,7 @@ function bindCursorHover(el){
   el.addEventListener('mouseleave', () => { cur.style.width='10px'; cur.style.height='10px'; ring.style.width='34px'; ring.style.height='34px'; cur.style.boxShadow='0 0 8px rgba(192,192,192,0.6)'; });
 }
 document.querySelectorAll('a,button,.project-card,.skill-orb,.stat-box,.cert-item,.sdg-chip,.hero-glass-pill,.cta-btn').forEach(bindCursorHover);
+}
 
 /* ══ 3D TILT on project cards ══ */
 document.querySelectorAll('.tilt-card').forEach(card => {
@@ -1144,7 +1211,7 @@ document.querySelectorAll('.tilt-card').forEach(card => {
 /* ══ MARQUEE ══ */
 const skills = ['Python','JavaScript','React','Node.js','Claude AI','Prompt Engineering','WhatsApp API','HTML · CSS','SQL · DBMS','Data Structures','Git','pdf-lib','Generative AI'];
 const track = document.getElementById('marquee-track');
-[...skills,...skills,...skills,...skills].forEach(s => {
+[...skills,...skills].forEach(s => {
   const el = document.createElement('div'); el.className='marquee-item';
   el.innerHTML=`${s} <span>◈</span>`; track.appendChild(el);
 });
@@ -1178,11 +1245,8 @@ if (skillsField) {
     orb.style.setProperty('--fy', (i % 2 === 0 ? -1 : 1) * (8 + (i % 4) * 3) + 'px');
     orb.style.setProperty('animation-delay', (-(i * 0.55)).toFixed(2) + 's');
 
-    orb.innerHTML = `
-      <div class="skill-orb-icon"><img src="https://cdn.simpleicons.org/${s.slug}/C0C0C0" alt="${s.name} logo" width="36" height="36" loading="lazy"></div>
-      <span class="skill-orb-name">${s.name}</span>
-      <span class="skill-orb-tag">${s.tag}</span>
-    `;
+    const icon = isTouchDevice ? '' : `<div class="skill-orb-icon"><img src="https://cdn.simpleicons.org/${s.slug}/C0C0C0" alt="${s.name} logo" width="36" height="36" loading="lazy"></div>`;
+    orb.innerHTML = `${icon}<span class="skill-orb-name">${s.name}</span><span class="skill-orb-tag">${s.tag}</span>`;
     wrap.appendChild(orb);
     skillsField.appendChild(wrap);
     if (typeof bindCursorHover === 'function') bindCursorHover(orb);
@@ -1204,7 +1268,7 @@ const obs = new IntersectionObserver(entries => {
 document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
 
 /* ══ PARALLAX HERO ══ */
-window.addEventListener('scroll', () => {
+if (!isTouchDevice) window.addEventListener('scroll', () => {
   const y = window.scrollY;
   const orb1 = document.querySelector('.orb-1');
   const orb2 = document.querySelector('.orb-2');
@@ -1222,7 +1286,7 @@ window.addEventListener('scroll', () => {
 (function () {
   function initProjectCardSwap() {
     const container = document.getElementById('projectsCardSwap');
-    if (!container || typeof gsap === 'undefined') return;
+    if (!container || typeof gsap === 'undefined' || window.matchMedia('(pointer: coarse)').matches) return;
 
     const cards = Array.from(container.children).filter(el => el.classList.contains('card'));
     if (cards.length < 2) return;
@@ -1230,16 +1294,16 @@ window.addEventListener('scroll', () => {
     const cardDistance = window.innerWidth < 768 ? 28 : 42;
     const verticalDistance = window.innerWidth < 768 ? 32 : 48;
     const dropDistance = window.innerWidth < 768 ? 150 : 230;
-    const delay = 5000;
+    const delay = 2000;
     const pauseOnHover = true;
     const skewAmount = 5;
 
     const config = {
-      ease: 'elastic.out(0.6,0.9)',
-      durDrop: 2,
-      durMove: 2,
-      durReturn: 2,
-      promoteOverlap: 0.9,
+      ease: 'power2.inOut',
+      durDrop: 0.32,
+      durMove: 0.42,
+      durReturn: 0.42,
+      promoteOverlap: 0.6,
       returnDelay: 0.05
     };
 
@@ -1263,16 +1327,23 @@ window.addEventListener('scroll', () => {
     let order = cards.map((_, i) => i);
     let intervalId = null;
     let tl = null;
+    let isAnimating = false;
 
     cards.forEach((card, i) => {
       placeNow(card, makeSlot(i, cardDistance, verticalDistance, cards.length), skewAmount);
     });
 
     function swap() {
-      if (order.length < 2) return;
+      if (isAnimating || order.length < 2) return;
+      isAnimating = true;
       const [front, ...rest] = order;
       const elFront = cards[front];
-      tl = gsap.timeline();
+      tl = gsap.timeline({
+        onComplete: () => {
+          order = [...rest, front];
+          isAnimating = false;
+        }
+      });
 
       tl.to(elFront, { y: `+=${dropDistance}`, duration: config.durDrop, ease: config.ease });
       tl.addLabel('promote', `-=${config.durDrop * config.promoteOverlap}`);
@@ -1288,7 +1359,6 @@ window.addEventListener('scroll', () => {
       tl.addLabel('return', `promote+=${config.durMove * config.returnDelay}`);
       tl.call(() => gsap.set(elFront, { zIndex: backSlot.zIndex }), undefined, 'return');
       tl.to(elFront, { x: backSlot.x, y: backSlot.y, z: backSlot.z, duration: config.durReturn, ease: config.ease }, 'return');
-      tl.call(() => { order = [...rest, front]; });
     }
 
     function startInterval() {
@@ -1327,7 +1397,7 @@ import { Renderer, Triangle, Program, Mesh } from 'ogl';
 
 function initPrismBackground() {
   const container = document.getElementById('prism-bg');
-  if (!container) return;
+  if (!container || window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const opts = {
     height: 3.5,
