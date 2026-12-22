@@ -1,1659 +1,250 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pinku Sharma — CS Developer</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "ogl": "https://cdn.jsdelivr.net/npm/ogl@1.0.11/src/index.js"
-  }
-}
-</script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-<style>
-:root {
-  --bg: #050505;
-  --surface: #0e0e0e;
-  --surface2: #161616;
-  --silver: #C0C0C0;
-  --silver-bright: #ededed;
-  --silver-dim: #a3a3a3;
-  --text: #d2d2d2;
-  --muted: #7a7a7a;
-  --border: rgba(255,255,255,0.07);
-  --glass-bg: rgba(255,255,255,0.03);
-  --glass-border: rgba(192,192,192,0.12);
-}
-
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-html{scroll-behavior:smooth;}
-/* Lenis takes over from native smooth-scroll once it boots */
-html.lenis, html.lenis body{height:auto;}
-html.lenis.lenis-smooth{scroll-behavior:auto !important;}
-html.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain;}
-html.lenis.lenis-stopped{overflow:hidden;}
-body{
-  background:var(--bg);color:var(--text);
-  font-family:'Syne',sans-serif;
-  overflow-x:hidden;cursor:none;
-}
-/* every section gets its own GPU layer so scrolling between
-   them never triggers a full-page repaint */
-section{will-change:transform;transform:translateZ(0);}
-
-/* ══════════════════════════════
-   LOADER
-══════════════════════════════ */
-#loader {
-  position:fixed;inset:0;z-index:10000;
-  background:#030303;
-  display:flex;flex-direction:column;
-  align-items:center;justify-content:center;
-  gap:2.5rem;
-  transition:opacity .8s ease, visibility .8s ease;
-}
-#loader.hidden{opacity:0;visibility:hidden;pointer-events:none;}
-
-.loader-ring-wrap {
-  position:relative;width:120px;height:120px;
-}
-.loader-ring {
-  position:absolute;inset:0;
-  border-radius:50%;
-  border:1px solid transparent;
-  animation:ringSpinA 2s linear infinite;
-}
-.loader-ring:nth-child(1){
-  border-top-color:rgba(192,192,192,0.8);
-  border-right-color:rgba(192,192,192,0.2);
-  animation-duration:1.6s;
-}
-.loader-ring:nth-child(2){
-  inset:10px;
-  border-bottom-color:rgba(192,192,192,0.6);
-  border-left-color:rgba(192,192,192,0.15);
-  animation-duration:2.2s;
-  animation-direction:reverse;
-}
-.loader-ring:nth-child(3){
-  inset:22px;
-  border-top-color:rgba(192,192,192,0.9);
-  border-right-color:rgba(192,192,192,0.1);
-  animation-duration:1.2s;
-}
-.loader-dot {
-  position:absolute;inset:0;
-  display:flex;align-items:center;justify-content:center;
-}
-.loader-dot::after{
-  content:'';width:8px;height:8px;
-  border-radius:50%;background:var(--silver);
-  box-shadow:0 0 16px rgba(192,192,192,0.9),0 0 32px rgba(192,192,192,0.4);
-  animation:dotPulse 1.6s ease-in-out infinite;
-}
-
-.loader-name {
-  font-family:'DM Mono',monospace;
-  font-size:.75rem;letter-spacing:.35em;
-  text-transform:uppercase;color:#4d4d4d;
-  overflow:hidden;white-space:nowrap;
-  border-right:1px solid var(--silver);
-  width:0;animation:typeIn 1.2s steps(14,end) .4s forwards;
-}
-
-.loader-bar-wrap {
-  width:200px;height:1px;
-  background:rgba(255,255,255,0.05);
-  border-radius:999px;overflow:hidden;
-}
-.loader-bar {
-  height:100%;width:0;
-  background:linear-gradient(to right,#333,#C0C0C0,#fff,#C0C0C0);
-  border-radius:999px;
-  animation:loadBar 2.2s cubic-bezier(.4,0,.2,1) .2s forwards;
-}
-.loader-pct {
-  font-family:'DM Mono',monospace;
-  font-size:.62rem;letter-spacing:.15em;color:#404040;
-  margin-top:-.5rem;
-}
-
-@keyframes ringSpinA{to{transform:rotate(360deg);}}
-@keyframes dotPulse{0%,100%{opacity:.4;transform:scale(.8);}50%{opacity:1;transform:scale(1);}}
-@keyframes typeIn{to{width:14ch;}}
-@keyframes loadBar{to{width:100%;}}
-
-/* ══════════════════════════════
-   CURSOR
-══════════════════════════════ */
-#cursor{
-  width:10px;height:10px;
-  background:var(--silver);border-radius:50%;
-  position:fixed;top:0;left:0;
-  pointer-events:none;z-index:9999;
-  transform:translate(-50%,-50%);
-  transition:width .2s,height .2s,background .2s;
-  box-shadow:0 0 8px rgba(192,192,192,0.6);
-}
-#cursor-ring{
-  width:34px;height:34px;
-  border:1px solid rgba(192,192,192,0.25);
-  border-radius:50%;
-  position:fixed;top:0;left:0;
-  pointer-events:none;z-index:9998;
-  transform:translate(-50%,-50%);
-  transition:width .3s,height .3s;
-}
-
-/* ══════════════════════════════
-   RED GLOW — top-right ambient accent
-══════════════════════════════ */
-#red-glow{
-  position:fixed;
-  top:-20%;right:-16%;
-  width:58vw;height:58vw;
-  max-width:780px;max-height:780px;
-  min-width:380px;min-height:380px;
-  background:radial-gradient(circle at 50% 50%,
-    rgba(224,42,42,0.55) 0%,
-    rgba(196,32,32,0.30) 32%,
-    rgba(150,20,20,0.10) 55%,
-    rgba(150,20,20,0) 72%);
-  filter:blur(70px);
-  pointer-events:none;
-  z-index:0;
-  mix-blend-mode:screen;
-  animation:redGlowDrift 16s ease-in-out infinite;
-  will-change:transform;
-}
-@keyframes redGlowDrift{
-  0%,100%{transform:translate(0,0) scale(1);}
-  30%{transform:translate(-5%,4%) scale(1.1);}
-  65%{transform:translate(3%,-3%) scale(0.92);}
-}
-@media (prefers-reduced-motion: reduce){
-  #red-glow{animation:none;}
-}
-@media (max-width:640px){
-  #red-glow{width:80vw;height:80vw;top:-14%;right:-22%;filter:blur(50px);}
-}
-
-/* ══════════════════════════════
-   PRISM BACKGROUND
-══════════════════════════════ */
-#prism-bg{
-  position:fixed;inset:0;
-  pointer-events:none;z-index:0;opacity:.5;
-}
-
-/* ══════════════════════════════
-   FROSTED GLASS BASE
-══════════════════════════════ */
-.glass {
-  background: rgba(12,12,12,0.55);
-  backdrop-filter: blur(18px) saturate(1.4);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
-  border: 1px solid var(--glass-border);
-  position: relative;
-  overflow: hidden;
-}
-/* prism light refraction layer */
-.glass::before {
-  content:'';
-  position:absolute;inset:0;
-  background:
-    linear-gradient(125deg,
-      rgba(255,255,255,0) 0%,
-      rgba(192,192,192,0.03) 30%,
-      rgba(220,220,255,0.05) 45%,
-      rgba(192,192,192,0.08) 50%,
-      rgba(255,240,220,0.04) 55%,
-      rgba(192,192,192,0.02) 70%,
-      rgba(255,255,255,0) 100%);
-  background-size:300% 300%;
-  background-position:0% 0%;
-  opacity:0;
-  transition: opacity .4s, background-position .8s cubic-bezier(.25,1,.5,1);
-  pointer-events:none;z-index:1;
-}
-.glass:hover::before {
-  opacity:1;
-  background-position:100% 100%;
-}
-/* inner specular edge highlight */
-.glass::after {
-  content:'';
-  position:absolute;
-  top:0;left:0;right:0;
-  height:1px;
-  background:linear-gradient(to right,
-    transparent 0%,
-    rgba(192,192,192,0.0) 20%,
-    rgba(220,220,220,0.25) 50%,
-    rgba(192,192,192,0.0) 80%,
-    transparent 100%);
-  z-index:2;
-}
-
-/* ══════════════════════════════
-   3D PERSPECTIVE WRAPPER
-══════════════════════════════ */
-.tilt-card {
-  transform-style: preserve-3d;
-  transition: transform .08s ease, box-shadow .3s ease;
-  will-change: transform;
-}
-.tilt-card .card-inner {
-  transform-style: preserve-3d;
-  transform: translateZ(0);
-  transition: transform .08s ease;
-}
-.tilt-card:hover .card-inner {
-  transform: translateZ(14px);
-}
-
-/* ══════════════════════════════
-   NAV — frosted glass
-══════════════════════════════ */
-nav {
-  position:fixed;inset:0 0 auto 0;
-  z-index:100;padding:1.4rem 3rem;
-  display:flex;justify-content:space-between;align-items:center;
-  border-bottom:1px solid rgba(192,192,192,0.08);
-  backdrop-filter:blur(28px) saturate(1.6);
-  -webkit-backdrop-filter:blur(28px) saturate(1.6);
-  background:rgba(3,3,3,0.7);
-}
-/* nav top-edge prism */
-nav::after {
-  content:'';
-  position:absolute;top:0;left:0;right:0;height:1px;
-  background:linear-gradient(to right,
-    transparent,rgba(192,192,192,0.07) 20%,
-    rgba(220,220,255,0.18) 50%,
-    rgba(192,192,192,0.07) 80%,transparent);
-  z-index:3;
-}
-.nav-logo {
-  font-family:'DM Mono',monospace;font-size:1rem;
-  color:var(--silver);letter-spacing:.02em;
-  transition:color .3s,text-shadow .3s;
-}
-.nav-logo:hover{color:var(--silver-bright);text-shadow:0 0 20px rgba(192,192,192,0.4);}
-.nav-links{display:flex;gap:2.5rem;}
-.nav-links a {
-  color:var(--muted);text-decoration:none;
-  font-family:'DM Mono',monospace;
-  font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;
-  transition:color .3s,text-shadow .3s;position:relative;
-}
-.nav-links a::after{
-  content:'';position:absolute;bottom:-2px;left:0;right:0;height:1px;
-  background:linear-gradient(to right,transparent,var(--silver),transparent);
-  transform:scaleX(0);transition:transform .35s cubic-bezier(.16,1,.3,1);
-}
-.nav-links a:hover{color:var(--silver-bright);text-shadow:0 0 14px rgba(192,192,192,0.35);}
-.nav-links a:hover::after{transform:scaleX(1);}
-
-/* ══════════════════════════════
-   HERO
-══════════════════════════════ */
-#hero {
-  position:relative;z-index:1;min-height:100vh;
-  display:flex;flex-direction:column;justify-content:flex-end;
-  padding:0 3rem 5.5rem;overflow:hidden;
-  perspective:1200px;
-}
-.orb{position:absolute;border-radius:50%;filter:blur(100px);pointer-events:none;}
-.orb-1{
-  width:600px;height:600px;
-  background:radial-gradient(circle,rgba(192,192,192,0.06) 0%,transparent 70%);
-  top:-120px;right:-120px;animation:orbFloat 9s ease-in-out infinite;
-}
-.orb-2{
-  width:380px;height:380px;
-  background:radial-gradient(circle,rgba(192,192,192,0.04) 0%,transparent 70%);
-  bottom:80px;left:38%;animation:orbFloat 13s ease-in-out infinite reverse;
-}
-.hero-tag {
-  font-family:'DM Mono',monospace;
-  font-size:.76rem;letter-spacing:.18em;color:#909090;text-transform:uppercase;
-  margin-bottom:1.4rem;opacity:0;animation:fadeUp .8s ease .3s forwards;
-}
-.hero-name-split {
-  font-size:clamp(3.2rem,9vw,8rem);font-weight:800;
-  line-height:.9;letter-spacing:-.04em;
-  margin-bottom:2rem;margin-left:-.05em;
-}
-.hero-name-split .split-char{
-  display:inline-block;
-  background-image:linear-gradient(135deg,#666 0%,#C0C0C0 35%,#e0e0e0 50%,#C0C0C0 65%,#666 100%);
-  background-size:200% auto;
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-  animation:silverShift 4s ease infinite;
-  opacity:.86;
-}
-@media (max-width:768px){
-  .hero-name-split{margin-bottom:1.2rem;}
-}
-.hero-bottom{
-  display:flex;justify-content:space-between;align-items:flex-end;
-  opacity:0;animation:fadeUp .8s ease 1.1s forwards;
-}
-.hero-desc{
-  max-width:360px;font-family:'DM Mono',monospace;
-  font-size:.86rem;color:#b8b8b8;line-height:1.8;font-weight:300;
-}
-.hero-desc em{color:var(--silver-dim);font-style:normal;}
-
-/* hero glass card */
-.hero-glass-pill {
-  display:inline-flex;align-items:center;gap:.6rem;
-  padding:.55rem 1.2rem;border-radius:999px;
-  font-family:'DM Mono',monospace;font-size:.72rem;
-  letter-spacing:.1em;text-transform:uppercase;
-  text-decoration:none;color:var(--silver-dim);
-  background:rgba(192,192,192,0.04);
-  border:1px solid rgba(192,192,192,0.12);
-  backdrop-filter:blur(12px);
-  position:relative;overflow:hidden;
-  transition:color .3s,border-color .3s,box-shadow .3s;
-}
-.hero-glass-pill::before{
-  content:'';position:absolute;inset:0;
-  background:linear-gradient(125deg,
-    transparent 20%,rgba(192,192,192,0.06) 40%,
-    rgba(220,220,255,0.12) 50%,rgba(192,192,192,0.06) 60%,transparent 80%);
-  background-size:300% 100%;background-position:-100% 0;
-  opacity:0;transition:opacity .3s,background-position .6s;
-}
-.hero-glass-pill:hover{
-  color:var(--silver-bright);border-color:rgba(192,192,192,0.3);
-  box-shadow:0 0 20px rgba(192,192,192,0.07),inset 0 1px 0 rgba(255,255,255,0.07);
-}
-.hero-glass-pill:hover::before{opacity:1;background-position:200% 0;}
-.hero-links{display:flex;gap:.75rem;}
-.hero-links .hero-glass-pill.primary{
-  border-color:rgba(192,192,192,0.3);color:var(--silver);
-}
-
-/* ══════════════════════════════
-   MARQUEE
-══════════════════════════════ */
-.marquee-wrap{
-  position:relative;z-index:1;
-  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
-  background:var(--surface);overflow:hidden;padding:1rem 0;
-}
-.marquee-track{display:flex;gap:2.5rem;animation:marquee 22s linear infinite;white-space:nowrap;}
-.marquee-item{
-  font-family:'DM Mono',monospace;font-size:.7rem;letter-spacing:.2em;
-  text-transform:uppercase;color:#2e2e2e;
-  display:flex;align-items:center;gap:1.2rem;flex-shrink:0;
-}
-.marquee-item span{color:#767676;}
-
-/* ══════════════════════════════
-   SECTION BASE
-══════════════════════════════ */
-section{position:relative;z-index:1;}
-.section-label{
-  font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.22em;
-  text-transform:uppercase;color:#444;margin-bottom:.9rem;
-}
-
-/* ══════════════════════════════
-   ABOUT
-══════════════════════════════ */
-#about{
-  padding:7rem 3rem;
-  display:grid;grid-template-columns:1fr 1.3fr;gap:5rem;align-items:center;
-  border-top:1px solid var(--border);
-  perspective:1000px;
-}
-.about-ghost{
-  font-size:9rem;font-weight:800;line-height:1;
-  color:transparent;
-  -webkit-text-stroke:1px rgba(192,192,192,0.05);
-  letter-spacing:-.05em;margin-bottom:1.5rem;
-  transition:-webkit-text-stroke-color .5s;
-}
-.about-left:hover .about-ghost{-webkit-text-stroke-color:rgba(192,192,192,0.14);}
-
-/* glass info card for contact */
-.about-contact-card {
-  padding:1.5rem;border-radius:4px;margin-top:1.2rem;
-  background:rgba(14,14,14,0.7);
-  backdrop-filter:blur(16px);
-  border:1px solid rgba(192,192,192,0.07);
-  position:relative;overflow:hidden;
-  transition:border-color .4s,box-shadow .4s;
-}
-.about-contact-card::before{
-  content:'';position:absolute;inset:0;
-  background:linear-gradient(135deg,
-    rgba(255,255,255,0) 0%,
-    rgba(192,192,192,0.02) 35%,
-    rgba(210,210,240,0.06) 50%,
-    rgba(192,192,192,0.02) 65%,
-    rgba(255,255,255,0) 100%);
-  background-size:250% 250%;background-position:0% 0%;
-  opacity:0;transition:opacity .4s,background-position .7s;
-}
-.about-contact-card::after{
-  content:'';position:absolute;top:0;left:0;right:0;height:1px;
-  background:linear-gradient(to right,transparent,rgba(192,192,192,0.2) 50%,transparent);
-}
-.about-contact-card:hover{
-  border-color:rgba(192,192,192,0.15);
-  box-shadow:0 8px 40px rgba(0,0,0,0.5),inset 0 1px 0 rgba(192,192,192,0.06);
-}
-.about-contact-card:hover::before{opacity:1;background-position:100% 100%;}
-.about-contact-list{display:flex;flex-direction:column;gap:.65rem;}
-.about-contact-item{
-  display:flex;align-items:center;gap:.75rem;
-  font-family:'DM Mono',monospace;font-size:.78rem;color:#9a9a9a;
-  transition:color .3s;position:relative;z-index:2;
-}
-.about-contact-item:hover{color:var(--silver);}
-.about-contact-item .dot{
-  width:4px;height:4px;border-radius:50%;background:#252525;flex-shrink:0;
-  transition:background .3s,box-shadow .3s;
-}
-.about-contact-item:hover .dot{background:var(--silver);box-shadow:0 0 6px rgba(192,192,192,0.5);}
-.about-contact-item a{color:inherit;text-decoration:none;}
-
-.about-right h2{
-  font-size:clamp(1.8rem,3.5vw,3rem);font-weight:800;
-  letter-spacing:-.03em;line-height:1.1;margin-bottom:1.5rem;color:var(--text);
-}
-.about-right p{font-family:'DM Mono',monospace;font-size:.86rem;color:#b8b8b8;line-height:1.85;margin-bottom:1rem;}
-.about-right p em{color:var(--silver-dim);font-style:normal;}
-.sdg-chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.2rem;}
-.sdg-chip{
-  font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.06em;
-  padding:.28rem .9rem;
-  border:1px solid rgba(192,192,192,0.08);border-radius:999px;color:#8f8f8f;
-  background:rgba(192,192,192,0.02);backdrop-filter:blur(8px);
-  transition:border-color .3s,color .3s,box-shadow .3s;
-  position:relative;overflow:hidden;cursor:default;
-}
-.sdg-chip::before{
-  content:'';position:absolute;inset:0;
-  background:linear-gradient(120deg,transparent 20%,rgba(192,192,192,0.08) 50%,transparent 80%);
-  background-size:300% 100%;background-position:-100% 0;
-  opacity:0;transition:opacity .3s,background-position .5s;
-}
-.sdg-chip:hover{border-color:rgba(192,192,192,0.25);color:var(--silver);box-shadow:0 0 12px rgba(192,192,192,0.06);}
-.sdg-chip:hover::before{opacity:1;background-position:200% 0;}
-
-/* ══════════════════════════════
-   SKILLS — floating logo field
-══════════════════════════════ */
-#skills{padding:5rem 3rem;border-top:1px solid var(--border);overflow:hidden;}
-.skills-field{
-  margin-top:3rem;
-  display:flex;flex-wrap:wrap;justify-content:center;
-  gap:1.7rem 2.1rem;padding:1.5rem 0 .5rem;
-  perspective:1000px;
-}
-.skill-orb-wrap{transform-style:preserve-3d;}
-.skill-orb{
-  --brand:#C0C0C0;
-  position:relative;width:116px;
-  display:flex;flex-direction:column;align-items:center;gap:.65rem;
-  padding:1.5rem 1rem 1.25rem;
-  border-radius:20px;
-  background:var(--glass-bg);
-  border:1px solid var(--glass-border);
-  backdrop-filter:blur(18px) saturate(1.5);
-  -webkit-backdrop-filter:blur(18px) saturate(1.5);
-  cursor:default;overflow:hidden;
-  animation:skillFloat var(--fd,6s) ease-in-out infinite;
-  animation-delay:var(--delay,0s);
-  transition:transform .4s cubic-bezier(.16,1,.3,1),border-color .4s,background .4s,box-shadow .4s;
-  will-change:transform;
-}
-.skill-orb::before{
-  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:linear-gradient(155deg,rgba(255,255,255,0.07),transparent 50%);
-}
-.skill-orb-icon{
-  position:relative;z-index:2;
-  width:36px;height:36px;display:flex;align-items:center;justify-content:center;
-  filter:drop-shadow(0 0 0 transparent);
-  transition:filter .45s;
-}
-.skill-orb-icon img{width:100%;height:100%;display:block;opacity:.78;transition:opacity .4s,transform .4s;}
-.skill-orb-name{
-  position:relative;z-index:2;
-  font-family:'DM Mono',monospace;font-size:.68rem;color:var(--silver-dim);
-  letter-spacing:.02em;text-align:center;line-height:1.3;transition:color .35s;
-}
-.skill-orb-tag{
-  position:relative;z-index:2;
-  font-family:'DM Mono',monospace;font-size:.55rem;color:#333;
-  letter-spacing:.08em;text-transform:uppercase;transition:color .35s;
-}
-.skill-orb:hover{
-  animation-play-state:paused;
-  transform:translateY(-9px) scale(1.045);
-  border-color:rgba(210,210,230,0.35);
-  background:rgba(255,255,255,0.045);
-  box-shadow:0 18px 38px -14px rgba(0,0,0,0.65),0 0 22px -6px var(--brand);
-}
-.skill-orb:hover .skill-orb-icon{filter:drop-shadow(0 0 12px var(--brand));}
-.skill-orb:hover .skill-orb-icon img{opacity:1;transform:scale(1.08);}
-.skill-orb:hover .skill-orb-name{color:var(--silver-bright);}
-.skill-orb:hover .skill-orb-tag{color:var(--silver-dim);}
-
-@keyframes skillFloat{
-  0%,100%{transform:translateY(0);}
-  50%{transform:translateY(var(--fy,-10px));}
-}
-@media (prefers-reduced-motion: reduce){
-  .skill-orb{animation:none;}
-}
-@media (max-width:640px){
-  .skill-orb{width:92px;padding:1.15rem .7rem 1rem;}
-  .skills-field{gap:1.1rem 1.3rem;}
-}
-
-/* ══════════════════════════════
-   STATS — deep glass panels
-══════════════════════════════ */
-.stats-row{
-  display:grid;grid-template-columns:repeat(4,1fr);
-  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
-}
-.stat-box{
-  padding:3rem 2rem;
-  border-right:1px solid var(--border);
-  position:relative;overflow:hidden;cursor:default;
-  background:rgba(10,10,10,0.8);
-  backdrop-filter:blur(20px);
-  transition:background .4s,box-shadow .4s;
-}
-.stat-box:last-child{border-right:none;}
-/* glass top edge */
-.stat-box::before{
-  content:'';position:absolute;top:0;left:0;right:0;height:1px;
-  background:linear-gradient(to right,
-    transparent,rgba(192,192,192,0) 20%,rgba(210,210,230,0.2) 50%,
-    rgba(192,192,192,0) 80%,transparent);
-  transition:opacity .3s;opacity:0;z-index:2;
-}
-/* prism light sweep */
-.stat-box::after{
-  content:'';position:absolute;inset:0;
-  background:linear-gradient(125deg,
-    transparent 0%,
-    rgba(192,192,192,0.01) 30%,
-    rgba(200,210,255,0.06) 45%,
-    rgba(192,192,192,0.08) 50%,
-    rgba(255,240,210,0.05) 55%,
-    rgba(192,192,192,0.01) 70%,
-    transparent 100%);
-  background-size:300% 300%;background-position:0% 0%;
-  opacity:0;transition:opacity .4s,background-position .8s cubic-bezier(.25,1,.5,1);
-}
-.stat-box:hover{background:rgba(16,16,16,0.9);box-shadow:0 0 40px rgba(0,0,0,0.6),inset 0 0 20px rgba(192,192,192,0.02);}
-.stat-box:hover::before{opacity:1;}
-.stat-box:hover::after{opacity:1;background-position:100% 100%;}
-.stat-num{
-  font-size:3.2rem;font-weight:800;letter-spacing:-.04em;line-height:1;margin-bottom:.4rem;
-  background:linear-gradient(135deg,#444 0%,#C0C0C0 45%,#d6d6d6 55%,#C0C0C0 65%,#444 100%);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-  background-size:200% auto;transition:background-position .5s;
-  position:relative;z-index:2;
-}
-.stat-box:hover .stat-num{background-position:right center;}
-.stat-label{
-  font-family:'DM Mono',monospace;font-size:.68rem;color:#b0b0b0;
-  letter-spacing:.1em;text-transform:uppercase;transition:color .3s;
-  position:relative;z-index:2;
-}
-.stat-box:hover .stat-label{color:var(--silver-dim);}
-
-/* ══════════════════════════════
-   PROJECTS — 3D glass cards
-══════════════════════════════ */
-#projects{padding:6rem 3rem;border-top:1px solid var(--border);}
-#projects h2{font-size:clamp(2rem,5vw,3.8rem);font-weight:800;letter-spacing:-.04em;color:var(--text);margin-bottom:3.5rem;}
-
-.project-card{
-  margin-bottom:1px;
-  background:rgba(8,8,8,0.75);
-  border:1px solid rgba(192,192,192,0.06);
-  backdrop-filter:blur(16px) saturate(1.3);
-  -webkit-backdrop-filter:blur(16px) saturate(1.3);
-  padding:2.5rem;position:relative;overflow:hidden;
-  cursor:pointer;
-  transform-style:preserve-3d;
-  transition:background .4s,border-color .4s,box-shadow .4s,transform .15s ease;
-}
-/* left silver beam */
-.project-card::before{
-  content:'';position:absolute;left:0;top:0;width:1px;height:0;
-  background:linear-gradient(to bottom,transparent,rgba(192,192,192,0.6),transparent);
-  transition:height .5s cubic-bezier(.16,1,.3,1);z-index:3;
-}
-/* prism refraction sweep */
-.project-card::after{
-  content:'';position:absolute;inset:0;
-  background:linear-gradient(120deg,
-    transparent 0%,
-    rgba(192,192,192,0.01) 30%,
-    rgba(200,210,255,0.07) 45%,
-    rgba(255,255,255,0.06) 50%,
-    rgba(255,240,210,0.05) 55%,
-    rgba(192,192,192,0.01) 70%,
-    transparent 100%);
-  background-size:300% 100%;background-position:-100% 0;
-  opacity:0;transition:opacity .3s,background-position .75s cubic-bezier(.25,1,.5,1);
-  pointer-events:none;z-index:1;
-}
-/* top glass edge */
-.project-card .glass-edge{
-  position:absolute;top:0;left:0;right:0;height:1px;
-  background:linear-gradient(to right,transparent,rgba(192,192,192,0) 20%,rgba(220,220,240,0.15) 50%,rgba(192,192,192,0) 80%,transparent);
-  z-index:4;opacity:0;transition:opacity .4s;
-}
-.project-card:hover{
-  background:rgba(14,14,14,0.9);border-color:rgba(192,192,192,0.14);
-  box-shadow:0 20px 60px rgba(0,0,0,0.6),0 0 0 1px rgba(192,192,192,0.04),inset 0 1px 0 rgba(255,255,255,0.04);
-}
-.project-card:hover::before{height:100%;}
-.project-card:hover::after{opacity:1;background-position:200% 0;}
-.project-card:hover .glass-edge{opacity:1;}
-
-.project-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;position:relative;z-index:5;}
-.project-card-num{font-family:'DM Mono',monospace;font-size:.62rem;color:#5a5a5a;letter-spacing:.15em;}
-.project-card-arrow{font-size:1.1rem;color:#4a4a4a;transition:color .3s,transform .3s,text-shadow .3s;}
-.project-card:hover .project-card-arrow{color:var(--silver-bright);transform:translate(4px,-4px);text-shadow:0 0 12px rgba(192,192,192,0.5);}
-.project-card h3{
-  font-size:1.3rem;font-weight:700;letter-spacing:-.02em;margin-bottom:.6rem;color:#e6e6e6;
-  transition:color .3s,text-shadow .3s;position:relative;z-index:5;
-}
-.project-card:hover h3{color:var(--silver-bright);text-shadow:0 0 20px rgba(192,192,192,0.15);}
-.project-desc{
-  font-family:'DM Mono',monospace;font-size:.82rem;color:#9c9c9c;line-height:1.8;
-  margin-bottom:1.2rem;transition:color .3s;position:relative;z-index:5;
-}
-.project-card:hover .project-desc{color:#e0e0e0;}
-.project-desc em{color:var(--silver-dim);font-style:normal;}
-.project-tags{display:flex;flex-wrap:wrap;gap:.4rem;position:relative;z-index:5;}
-.project-links{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1.2rem;position:relative;z-index:5;}
-.project-link{
-  font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;
-  color:#7e7e7e;text-decoration:none;padding:.42rem .85rem;border:1px solid rgba(255,255,255,0.045);
-  border-radius:999px;background:rgba(255,255,255,0.015);
-  transition:color .3s,border-color .3s,background .3s,box-shadow .3s;
-}
-.project-card:hover .project-link{color:var(--silver-dim);border-color:rgba(192,192,192,0.15);background:rgba(192,192,192,0.035);}
-.project-link:hover{color:var(--silver-bright)!important;border-color:rgba(192,192,192,0.35)!important;box-shadow:0 0 16px rgba(192,192,192,0.06);}
-.p-tag{
-  font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;
-  padding:.25rem .7rem;border:1px solid rgba(255,255,255,0.04);border-radius:999px;color:#707070;
-  transition:border-color .3s,color .3s,background .3s;
-  background:rgba(255,255,255,0.01);backdrop-filter:blur(4px);
-}
-.project-card:hover .p-tag{border-color:rgba(192,192,192,0.14);color:var(--silver-dim);background:rgba(192,192,192,0.03);}
-.featured-badge{
-  font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;
-  padding:.28rem .9rem;
-  background:rgba(192,192,192,0.03);border:1px solid rgba(192,192,192,0.08);border-radius:999px;
-  color:#8f8f8f;display:inline-flex;align-items:center;gap:.45rem;margin-bottom:1rem;
-  transition:border-color .3s,color .3s,box-shadow .3s;
-  position:relative;z-index:5;backdrop-filter:blur(8px);
-}
-.project-card:hover .featured-badge{border-color:rgba(192,192,192,0.22);color:var(--silver);box-shadow:0 0 14px rgba(192,192,192,0.05);}
-.featured-badge::before{content:'';width:5px;height:5px;border-radius:50%;background:#333;animation:blink 2s ease-in-out infinite;transition:background .3s,box-shadow .3s;}
-.project-card:hover .featured-badge::before{background:var(--silver);box-shadow:0 0 5px rgba(192,192,192,0.6);}
-
-/* ══ Project cards as a swapping stack (CardSwap) ══ */
-.cardswap-wrap{
-  position:relative;width:100%;
-  height:clamp(460px,54vw,600px);
-  perspective:1400px;
-  overflow:hidden;
-}
-.card-swap-container{
-  position:absolute;top:50%;left:50%;
-  width:min(560px,86vw);height:min(360px,52vw);
-  transform:translate(-50%,-50%);
-  perspective:900px;
-}
-.card-swap-container .card{
-  width:100%;height:100%;
-  position:absolute;top:50%;left:50%;
-  border-radius:14px;
-  overflow:hidden;
-  transition:background .4s,border-color .4s,box-shadow .4s !important;
-}
-@media (max-width:768px){
-  .cardswap-wrap{height:clamp(380px,80vw,460px);}
-}
-
-/* ══════════════════════════════
-   EDUCATION & CERTS
-══════════════════════════════ */
-#education{
-  padding:6rem 3rem;border-top:1px solid var(--border);
-  display:grid;grid-template-columns:1fr 1fr;gap:5rem;
-}
-.edu-card{
-  padding:2rem;position:relative;overflow:hidden;
-  border-radius:2px;
-  background:rgba(10,10,10,0.7);
-  backdrop-filter:blur(16px);
-  border:1px solid rgba(192,192,192,0.07);
-  transition:border-color .4s,background .4s,box-shadow .4s;
-  margin-top:1.5rem;
-}
-.edu-card::before{
-  content:'';position:absolute;inset:0;
-  background:linear-gradient(135deg,
-    rgba(255,255,255,0) 0%,rgba(192,192,192,0.02) 40%,
-    rgba(210,215,255,0.06) 50%,rgba(192,192,192,0.02) 60%,rgba(255,255,255,0) 100%);
-  background-size:250% 250%;background-position:0% 0%;
-  opacity:0;transition:opacity .4s,background-position .7s;
-}
-.edu-card::after{
-  content:'';position:absolute;top:0;left:0;right:0;height:1px;
-  background:linear-gradient(to right,transparent,rgba(192,192,192,0.18) 50%,transparent);
-  opacity:0;transition:opacity .4s;
-}
-.edu-card:hover{border-color:rgba(192,192,192,0.16);background:rgba(16,16,16,0.85);box-shadow:0 10px 40px rgba(0,0,0,0.5);}
-.edu-card:hover::before{opacity:1;background-position:100% 100%;}
-.edu-card:hover::after{opacity:1;}
-.edu-year{font-family:'DM Mono',monospace;font-size:.68rem;color:#767676;letter-spacing:.15em;margin-bottom:.7rem;transition:color .3s;position:relative;z-index:2;}
-.edu-card:hover .edu-year{color:var(--silver-dim);}
-.edu-card h3{font-size:1.05rem;font-weight:700;margin-bottom:.3rem;color:#dcdcdc;transition:color .3s;position:relative;z-index:2;}
-.edu-card:hover h3{color:var(--silver);}
-.edu-card p{font-family:'DM Mono',monospace;font-size:.78rem;color:#9c9c9c;line-height:1.65;transition:color .3s;position:relative;z-index:2;}
-.edu-card:hover p{color:#d4d4d4;}
-
-.cert-list{display:flex;flex-direction:column;gap:.4rem;margin-top:1.5rem;}
-.cert-item{
-  display:flex;align-items:center;gap:1rem;padding:.85rem 1.1rem;
-  border:1px solid rgba(192,192,192,0.04);
-  position:relative;overflow:hidden;
-  transition:border-color .3s,background .3s,box-shadow .3s;cursor:default;
-  background:rgba(8,8,8,0.6);backdrop-filter:blur(8px);
-}
-.cert-item::after{
-  content:'';position:absolute;inset:0;
-  background:linear-gradient(120deg,transparent 20%,rgba(192,192,192,0.05) 50%,transparent 80%);
-  background-size:300% 100%;background-position:-100% 0;
-  opacity:0;transition:opacity .3s,background-position .5s;
-}
-.cert-item:hover{border-color:rgba(192,192,192,0.1);background:rgba(14,14,14,0.8);box-shadow:0 4px 20px rgba(0,0,0,0.4);}
-.cert-item:hover::after{opacity:1;background-position:200% 0;}
-.cert-dot{width:4px;height:4px;border-radius:50%;background:#1e1e1e;flex-shrink:0;transition:background .3s,box-shadow .3s;position:relative;z-index:2;}
-.cert-item:hover .cert-dot{background:var(--silver-dim);box-shadow:0 0 5px rgba(192,192,192,0.4);}
-.cert-name{font-family:'DM Mono',monospace;font-size:.78rem;color:#949494;letter-spacing:.02em;transition:color .3s;position:relative;z-index:2;}
-.cert-item:hover .cert-name{color:var(--silver);}
-
-/* ══════════════════════════════
-   CONTACT
-══════════════════════════════ */
-#contact{padding:9rem 3rem;text-align:center;border-top:1px solid var(--border);}
-.contact-big{
-  font-size:clamp(2.8rem,7vw,6.5rem);font-weight:800;
-  letter-spacing:-.04em;line-height:.92;margin-bottom:2.5rem;color:var(--text);
-}
-.contact-big .acc{
-  background:linear-gradient(135deg,#555 0%,#C0C0C0 35%,#d6d6d6 50%,#C0C0C0 65%,#555 100%);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-  background-size:200% auto;animation:silverShift 5s ease infinite;
-}
-.contact-sub{font-family:'DM Mono',monospace;font-size:.85rem;color:#adadad;margin-bottom:3rem;}
-.contact-sub a{color:var(--silver-dim);text-decoration:none;transition:color .3s;}
-.contact-sub a:hover{color:var(--silver-bright);}
-.cta-row{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;}
-.cta-btn{
-  display:inline-flex;align-items:center;gap:.75rem;
-  padding:1rem 2.2rem;
-  border:1px solid rgba(192,192,192,0.15);color:var(--silver-dim);
-  text-decoration:none;font-family:'DM Mono',monospace;
-  font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;border-radius:999px;
-  position:relative;overflow:hidden;transition:color .35s,border-color .35s,box-shadow .35s;
-  background:rgba(192,192,192,0.02);backdrop-filter:blur(12px);
-}
-.cta-btn::before{
-  content:'';position:absolute;inset:0;
-  background:rgba(192,192,192,0.04);
-  transform:scaleX(0);transform-origin:left;
-  transition:transform .4s cubic-bezier(.16,1,.3,1);
-}
-.cta-btn::after{
-  content:'';position:absolute;inset:0;
-  background:linear-gradient(120deg,
-    transparent 10%,rgba(192,192,192,0.06) 40%,
-    rgba(210,215,255,0.12) 50%,rgba(192,192,192,0.06) 60%,transparent 90%);
-  background-size:300% 100%;background-position:-100% 0;
-  opacity:0;transition:opacity .3s,background-position .6s;
-}
-.cta-btn:hover::before{transform:scaleX(1);}
-.cta-btn:hover::after{opacity:1;background-position:200% 0;}
-.cta-btn:hover{color:var(--silver-bright);border-color:rgba(192,192,192,0.35);box-shadow:0 0 24px rgba(192,192,192,0.06),inset 0 1px 0 rgba(255,255,255,0.05);}
-.cta-btn span{position:relative;z-index:1;}
-.cta-btn.ghost{border-color:rgba(255,255,255,0.04);color:#8f8f8f;}
-.cta-btn.ghost:hover{color:var(--silver);border-color:rgba(192,192,192,0.18);}
-
-/* ══════════════════════════════
-   FOOTER
-══════════════════════════════ */
-footer{
-  padding:1.8rem 3rem;border-top:1px solid var(--border);
-  display:flex;justify-content:space-between;align-items:center;
-  font-family:'DM Mono',monospace;font-size:.7rem;color:#3d3d3d;
-  position:relative;z-index:1;letter-spacing:.04em;
-}
-
-/* ══════════════════════════════
-   ANIMATIONS
-══════════════════════════════ */
-@keyframes slideUp{to{opacity:1;transform:translateY(0);}}
-@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
-@keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
-@keyframes orbFloat{0%,100%{transform:translate(0,0);}50%{transform:translate(-25px,35px);}}
-@keyframes blink{0%,100%{opacity:1;}50%{opacity:.2;}}
-@keyframes silverShift{0%{background-position:0% center;}50%{background-position:100% center;}100%{background-position:0% center;}}
-
-.reveal{opacity:0;transform:translateY(36px);transition:opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1);}
-.reveal.visible{opacity:1;transform:none;}
-.reveal-delay-1{transition-delay:.1s;}
-.reveal-delay-2{transition-delay:.2s;}
-.reveal-delay-3{transition-delay:.3s;}
-
-/* Mobile-first performance pass: retain the visual language without keeping
-   expensive compositing, WebGL and continuous animations alive on touch screens. */
-@media (max-width: 768px), (pointer: coarse){
-  html{scroll-behavior:auto;}
-  body{cursor:auto;}
-  section{will-change:auto;transform:none;}
-  #cursor,#cursor-ring{display:none!important;}
-  #prism-bg{display:none;}
-  #red-glow{opacity:.55;filter:blur(42px);animation:none;}
-  nav{padding:.95rem 1rem;background:rgba(3,3,3,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}
-  .nav-logo{font-size:.86rem;}
-  .nav-links{gap:1rem;}
-  .nav-links a{font-size:.62rem;letter-spacing:.06em;}
-  #hero{min-height:100svh;padding:0 1.25rem 3rem;}
-  .hero-tag{font-size:.62rem;letter-spacing:.11em;}
-  .hero-bottom{display:block;}
-  .hero-links{margin-top:1.4rem;gap:.45rem;flex-wrap:wrap;}
-  .hero-glass-pill{padding:.5rem .72rem;font-size:.62rem;backdrop-filter:none;-webkit-backdrop-filter:none;}
-  .orb{filter:blur(55px);animation:none;}
-  .marquee-track{animation-duration:34s;}
-  #about,#skills,#projects,#education,#contact{padding:4rem 1.25rem;}
-  #about,#education{grid-template-columns:1fr;gap:3rem;}
-  .about-contact-card,.edu-card,.cert-item,.stat-box,.project-card{backdrop-filter:none;-webkit-backdrop-filter:none;}
-  .stats-row{grid-template-columns:repeat(2,1fr);}
-  .stat-box{padding:1.6rem 1.15rem;}
-  .stat-box:nth-child(2){border-right:none;}
-  .stat-box:nth-child(-n+2){border-bottom:1px solid var(--border);}
-  .stat-num{font-size:2.35rem;}
-
-  /* Simple rounded-square skill tiles: no floating layers or remote logos. */
-  .skills-field{justify-content:start;gap:.7rem;margin-top:1.6rem;padding:0;perspective:none;}
-  .skill-orb-wrap{width:calc(50% - .35rem);transform:none!important;}
-  .skill-orb{width:100%;min-height:112px;padding:1rem;border-radius:16px;gap:.45rem;animation:none;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;}
-  .skill-orb::before{opacity:.65;}
-  .skill-orb-icon{display:none;}
-  .skill-orb-name{font-size:.78rem;color:var(--silver-bright);}
-  .skill-orb-tag{font-size:.52rem;color:var(--silver-dim);}
-  .skill-orb:active{transform:scale(.98);border-color:rgba(210,210,230,.3);}
-
-  /* Projects become readable, touch-friendly cards instead of an animated stack. */
-  .cardswap-wrap{height:auto;overflow:visible;perspective:none;}
-  .card-swap-container{position:static;width:100%;height:auto;transform:none;perspective:none;display:grid;gap:.85rem;}
-  .card-swap-container .card{position:relative;top:auto;left:auto;width:100%;height:auto;transform:none!important;z-index:auto!important;border-radius:16px;padding:1.35rem;}
-  .project-card{cursor:default;}
-  .project-card::after,.project-card::before,.project-card .glass-edge{display:none;}
-  .project-card-header{margin-bottom:.75rem;}
-  .project-card h3{font-size:1.05rem;}
-  .project-desc{font-size:.75rem;line-height:1.65;}
-  .project-links{margin-bottom:1rem;}
-  .project-link{padding:.5rem .7rem;font-size:.58rem;}
-  .p-tag{font-size:.54rem;}
-  .featured-badge::before{animation:none;}
-  footer{padding:1.25rem;display:flex;flex-direction:column;gap:.45rem;text-align:center;}
-  .reveal{transform:translateY(16px);transition-duration:.5s;}
-}
-
-@media (max-width: 380px){
-  .nav-links a:nth-child(3){display:none;}
-  .hero-name-split{font-size:2.75rem;}
-  .skill-orb-wrap{width:100%;}
-}
-
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pinku Sharma — AI &amp; Full-Stack Developer</title>
+  <meta name="description" content="Pinku Sharma is a computer science student and developer in New Delhi building AI agents, multilingual voice interfaces and full-stack web apps. Explore projects, experience and contact details.">
+  <meta name="theme-color" content="#060606">
+  <meta property="og:title" content="Pinku Sharma — AI &amp; Full-Stack Developer">
+  <meta property="og:description" content="AI agents, multilingual voice interfaces and web apps built by Pinku Sharma in New Delhi, India.">
+  <meta property="og:image" content="https://pinku-sharma-portfolio.vercel.app/assets/eclipse.webp">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/ps.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/eclipse.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <noscript><style>.scene-controls, #menu, #copy { display: none }</style></noscript>
+  <script defer src="main.js"></script>
+  <script defer src="sky.js"></script>
 </head>
 <body>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="diagonal" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.11.79-.25.79-.56v-2.16c-3.23.7-3.91-1.38-3.91-1.38-.53-1.35-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.19 1.78 1.19 1.04 1.78 2.72 1.27 3.39.97.1-.75.4-1.26.73-1.55-2.57-.29-5.28-1.29-5.28-5.73 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.8 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.78.12 3.07.74.81 1.19 1.85 1.19 3.11 0 4.45-2.71 5.43-5.3 5.72.42.36.79 1.07.79 2.16v3.19c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/>
+    </symbol>
+    <symbol id="linkedin" viewBox="0 0 24 24">
+      <path stroke="none" fill="currentColor" fill-rule="evenodd" d="M3.4 1.6h17.2a1.8 1.8 0 0 1 1.8 1.8v17.2a1.8 1.8 0 0 1-1.8 1.8H3.4a1.8 1.8 0 0 1-1.8-1.8V3.4a1.8 1.8 0 0 1 1.8-1.8ZM5 9.3h3.1v10H5Zm1.55-4.98a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6ZM10.2 9.3h2.98v1.37h.04a3.27 3.27 0 0 1 2.96-1.62c3.16 0 3.75 2.07 3.75 4.78v5.47h-3.1v-4.85c0-1.16-.02-2.65-1.62-2.65s-1.89 1.26-1.89 2.57v4.93H10.2Z"/>
+    </symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+  </svg>
+  <a class="skip" href="#projects">Skip to projects</a>
 
-<!-- ══ LOADER ══ -->
-<div id="loader">
-  <div class="loader-ring-wrap">
-    <div class="loader-ring"></div>
-    <div class="loader-ring"></div>
-    <div class="loader-ring"></div>
-    <div class="loader-dot"></div>
-  </div>
-  <div class="loader-name">PINKU SHARMA</div>
-  <div class="loader-bar-wrap">
-    <div class="loader-bar"></div>
-  </div>
-  <div class="loader-pct" id="loader-pct">0%</div>
-</div>
-
-<div id="prism-bg"></div>
-<div id="red-glow"></div>
-<div id="cursor"></div>
-<div id="cursor-ring"></div>
-
-<!-- NAV -->
-<nav>
-  <div class="nav-logo">./pinku.dev</div>
-  <div class="nav-links">
-    <a href="#about">About</a>
-    <a href="#skills">Skills</a>
-    <a href="#projects">Projects</a>
-    <a href="#contact">Contact</a>
-  </div>
-</nav>
-
-<!-- HERO -->
-<section id="hero">
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-  <p class="hero-tag">◈ CS Engineering Student · New Delhi, India</p>
-  <h1 class="hero-name-split" id="heroNameSplit">PINKU SHARMA</h1>
-  <div class="hero-bottom">
-    <p class="hero-desc">
-      Third-year CS student building <em>AI-powered tools</em> for underserved communities.<br>
-      Python · React · Claude AI · WhatsApp API
-    </p>
-    <div class="hero-links">
-      <a href="https://www.linkedin.com/in/pinku-sharma-4b1b5b32a" class="hero-glass-pill" target="_blank">LinkedIn ↗</a>
-      <a href="https://github.com/Gradientblack9" class="hero-glass-pill" target="_blank">GitHub ↗</a>
-      <a href="mailto:pinku_243048@saitm.ac.in" class="hero-glass-pill primary">Hire Me →</a>
-    </div>
-  </div>
-</section>
-
-<!-- MARQUEE -->
-<div class="marquee-wrap">
-  <div class="marquee-track" id="marquee-track"></div>
-</div>
-
-<!-- ABOUT -->
-<section id="about">
-  <div class="about-left reveal">
-    <div class="about-ghost">PS</div>
-    <p class="section-label">// Contact</p>
-    <div class="about-contact-card">
-      <div class="about-contact-list">
-        <div class="about-contact-item"><div class="dot"></div><span>New Delhi, India</span></div>
-        <div class="about-contact-item"><div class="dot"></div><span>+91 7011424701</span></div>
-        <div class="about-contact-item"><div class="dot"></div><a href="mailto:pinku_243048@saitm.ac.in">pinku_243048@saitm.ac.in</a></div>
-        <div class="about-contact-item"><div class="dot"></div><a href="https://www.linkedin.com/in/pinku-sharma-4b1b5b32a" target="_blank">LinkedIn Profile ↗</a></div>
-        <div class="about-contact-item"><div class="dot"></div><a href="https://github.com/Gradientblack9" target="_blank">GitHub Profile ↗</a></div>
+  <header class="site-header">
+    <div class="wrap head-inner">
+      <a class="brand" href="#home" aria-label="Pinku Sharma home">
+        <svg viewBox="0 0 70 38" fill="currentColor" aria-hidden="true">
+          <path d="M10 3H32Q41 3 38 12L36 18Q34 24 27 24H13L9 35H0L6 17H25Q27 17 28 14L29 11H7Z"/>
+          <path d="M48 3H70L67 11H50L49 14Q48 16 51 16H58Q66 16 64 23L62 29Q60 35 52 35H28L31 27H52L53 24Q54 22 51 22H44Q36 22 39 14L41 8Q43 3 48 3Z"/>
+        </svg>
+      </a>
+      <nav id="nav" aria-label="Main">
+        <a href="#home" aria-current="location">Home</a>
+        <a href="#projects">Projects</a>
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+      </nav>
+      <div class="head-actions">
+        <a href="#contact" class="pill talk">Let’s talk <svg class="icon" aria-hidden="true"><use href="#diagonal"/></svg></a>
+        <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Open menu"><span></span><span></span></button>
       </div>
     </div>
-  </div>
-  <div class="about-right reveal">
-    <p class="section-label">// About Me</p>
-    <h2>AI for the<br>Real World</h2>
-    <p>I'm a third-year <em>B.Tech Computer Science</em> student at SAITM, Gurugram — obsessed with building technology that actually matters to people.</p>
-    <p>My flagship project <em>SahayakAI</em> proves the point: a WhatsApp bot that helps Indian farmers access government welfare schemes in plain Hindi — no literacy barrier, no app, no portal needed.</p>
-    <p>I care about <em>SDG 1 (No Poverty)</em>, SDG 10, and SDG 16 — and I code with that mission in mind.</p>
-    <div class="sdg-chips">
-      <span class="sdg-chip">◈ SDG 1 — No Poverty</span>
-      <span class="sdg-chip">◈ SDG 10 — Reduced Inequalities</span>
-      <span class="sdg-chip">◈ SDG 16 — Strong Institutions</span>
-    </div>
-  </div>
-</section>
+  </header>
 
-<!-- SKILLS -->
-<section id="skills">
-  <p class="section-label reveal">// Technical Skills</p>
-  <div class="skills-field" id="skillsField"></div>
-</section>
+  <main>
+    <section id="home" aria-label="Introduction">
+      <div class="universe" aria-hidden="true">
+        <div class="landscapes">
+          <img class="scene visible" src="assets/eclipse.webp" alt="" width="1672" height="941" fetchpriority="high">
+          <img class="scene" src="assets/glacier.webp" alt="" width="1672" height="941" fetchpriority="low" decoding="async">
+          <img class="scene" src="assets/aurora.webp" alt="" width="1672" height="941" fetchpriority="low" decoding="async">
+        </div>
+        <canvas id="stars"></canvas>
+      </div>
+      <div class="wrap intro">
+        <div class="availability meta"><span class="beacon"></span>Available for work</div>
+        <h1><span>Pinku</span> <span>Sharma<span class="period">.</span></span></h1>
+        <p class="role">AI &amp; Full-Stack Developer</p>
+        <p class="pitch">I build AI agents and multilingual apps, from voice search to a Hindi chatbot for farmers.</p>
+        <div class="intro-actions">
+          <a href="#projects" class="pill primary">View projects <svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="round" href="https://github.com/Gradientblack9" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg class="icon" aria-hidden="true"><use href="#github"/></svg></a>
+          <a class="round" href="https://www.linkedin.com/in/pinku-sharma-4b1b5b32a" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg class="icon" aria-hidden="true"><use href="#linkedin"/></svg></a>
+        </div>
+      </div>
+      <div class="wrap hero-foot">
+        <a class="scroll meta" href="#projects"><span class="mouse"></span>Scroll to explore</a>
+        <div class="scene-controls" role="group" aria-label="Landscape controls">
+          <button class="motion" id="motion" aria-label="Pause animations" title="Pause animations">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14m8-14v14"/><path class="play" d="m6 4 13 8-13 8Z"/></svg>
+          </button>
+          <div class="counter meta" aria-hidden="true"><span id="number">01</span><span class="meter"></span>03</div>
+          <button class="round prev" aria-label="Previous scene"><svg class="icon back" aria-hidden="true"><use href="#arrow"/></svg></button>
+          <button class="round next" aria-label="Next scene"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+          <span id="scene-name" class="sr-only" aria-live="polite" aria-atomic="true">Scene 1 of 3, Solar eclipse</span>
+        </div>
+      </div>
+    </section>
 
-<!-- STATS -->
-<div class="stats-row">
-  <div class="stat-box reveal"><div class="stat-num" data-count="3">0</div><div class="stat-label">Projects Featured</div></div>
-  <div class="stat-box reveal reveal-delay-1"><div class="stat-num" data-count="13">0</div><div class="stat-label">Fields Auto-Validated</div></div>
-  <div class="stat-box reveal reveal-delay-2"><div class="stat-num" data-count="3">0</div><div class="stat-label">SDGs Targeted</div></div>
-  <div class="stat-box reveal reveal-delay-3"><div class="stat-num" data-count="2028">0</div><div class="stat-label">Graduating Year</div></div>
-</div>
-
-<!-- PROJECTS -->
-<section id="projects">
-  <p class="section-label reveal">// Selected Projects</p>
-  <h2 class="reveal">What I've Built</h2>
-
-  <div class="cardswap-wrap reveal">
-    <div class="card-swap-container" id="projectsCardSwap">
-      <div class="card project-card">
-        <div class="glass-edge"></div>
-        <div class="featured-badge">Featured Project</div>
-        <div class="project-card-header"><span class="project-card-num">001 / 2025</span><span class="project-card-arrow">↗</span></div>
-        <h3>CYBER-SPHERE — AI Cyber Safety Platform</h3>
-        <p class="project-desc">A deployed Next.js security toolkit with AI-assisted flows for link scanning, QR checks, malware review, fake-message detection, location safety, deepfake verification, dashboards, and Firebase-backed user surfaces.</p>
-        <div class="project-links"><a class="project-link" href="https://cyber-sphere-enhanced-fixed.vercel.app" target="_blank">Live Vercel</a><a class="project-link" href="https://github.com/Gradientblack9/cyber-sphere-enhanced-fixed" target="_blank">GitHub Repo</a></div>
-        <div class="project-tags"><span class="p-tag">Next.js</span><span class="p-tag">TypeScript</span><span class="p-tag">Firebase</span><span class="p-tag">Genkit AI</span><span class="p-tag">Vercel</span></div>
+    <section id="projects" class="wrap chapter" aria-labelledby="work-title">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow meta">01 / Work</p>
+          <h2 id="work-title">Selected projects<span class="period">.</span></h2>
+        </div>
+        <a class="text-link" href="https://github.com/Gradientblack9?tab=repositories" target="_blank" rel="noopener">All repositories <svg class="icon" aria-hidden="true"><use href="#diagonal"/></svg></a>
+      </div>
+      <div class="gallery">
+        <article class="project reveal">
+          <div class="cover"><img loading="lazy" src="assets/crew.webp" width="832" height="466" alt=""></div>
+          <h3><a href="https://github.com/Gradientblack9/OpenCrewBot-2.0">OpenCrewBot 2.0 <svg class="icon" aria-hidden="true"><use href="#diagonal"/></svg></a></h3>
+          <p>A workspace where eight AI agents split up tasks and pause for human approval.</p>
+          <ul class="tags"><li>Next.js</li><li>TypeScript</li><li>Mastra</li><li>libSQL</li></ul>
+          <template>
+            <p>I extended Studio1’s open-source OpenCrewBot with a Workforce view. You can assign a goal, choose which agents take part, and review their plan before they get to work.</p>
+            <p>The agents delegate tasks, check each other’s output, and remember decisions between runs. An approval step lets you intervene when a decision needs a person.</p>
+            <a class="text-link" href="https://github.com/Gradientblack9/OpenCrewBot-2.0/releases/tag/v2.0.1">View release &amp; demo</a>
+          </template>
+        </article>
+        <article class="project reveal">
+          <div class="cover"><img loading="lazy" src="assets/voice.webp" width="832" height="466" alt=""></div>
+          <h3><a href="https://github.com/Gradientblack9/voice-rag-hacker-house-goa-2026">Voice RAG <svg class="icon" aria-hidden="true"><use href="#diagonal"/></svg></a></h3>
+          <p>Ask a question by voice in five languages and get an answer with sources you can check.</p>
+          <ul class="tags"><li>Python</li><li>FastAPI</li><li>Sarvam AI</li><li>RAG</li></ul>
+          <template>
+            <p>For Hacker House Goa, I worked on a way to search documents by speaking. Sarvam transcribes the question, then the search engine looks for matches by both keyword and meaning.</p>
+            <p>Each answer points back to the passages that support it. When there’s too little evidence, the app tells you what it couldn’t verify.</p>
+            <a class="text-link" href="https://voice-rag-hacker-house-goa-2026.vercel.app/">Open live demo</a>
+          </template>
+        </article>
+        <article class="project reveal">
+          <div class="cover"><img loading="lazy" src="assets/signal.webp" width="832" height="466" alt=""></div>
+          <h3><a href="https://github.com/Gradientblack9/Signall">Signal Stack <svg class="icon" aria-hidden="true"><use href="#diagonal"/></svg></a></h3>
+          <p>A weekly briefing that ranks company news and traces every update back to its source.</p>
+          <ul class="tags"><li>FastAPI</li><li>SQLite</li><li>Gemini</li></ul>
+          <template>
+            <p>Tracking a company can mean opening dozens of tabs every week. I built a scheduled service that checks a list of approved sources and ranks new information by relevance.</p>
+            <p>Readers can skim the weekly report, then follow a citation to the original announcement or review the evidence in the dashboard.</p>
+            <a class="text-link" href="https://signalstack01.vercel.app/">Open live demo</a>
+            <a class="text-link" href="https://github.com/Gradientblack9/Signall/tree/main/docs/sample_reports">Sample reports</a>
+          </template>
+        </article>
+        <article class="project reveal">
+          <div class="cover"><img loading="lazy" src="assets/sentinel.webp" width="832" height="466" alt=""></div>
+          <h3><a href="https://github.com/Gradientblack9/sentinel-prototype">Sentinel <svg class="icon" aria-hidden="true"><use href="#diagonal"/></svg></a></h3>
+          <p>A safety dashboard prototype that spots recurring hazards across four sample worksites.</p>
+          <ul class="tags"><li>JavaScript</li><li>Node.js</li><li>CSV</li></ul>
+          <template>
+            <p>A near miss might look isolated until a similar report comes in from another site. Sentinel connects those reports in a graph and highlights the words that triggered the match.</p>
+            <p>I used transparent matching rules and sample reports so a reviewer can inspect each connection and decide whether it needs attention.</p>
+            <a class="text-link" href="https://sentinel-prototype-delta.vercel.app/">Open live demo</a>
+          </template>
+        </article>
       </div>
 
-      <div class="card project-card">
-        <div class="glass-edge"></div>
-        <div class="project-card-header"><span class="project-card-num">002 / 2025</span><span class="project-card-arrow">↗</span></div>
-        <h3>Pinku Sharma Portfolio — GitHub + Vercel Site</h3>
-        <p class="project-desc">The earlier public portfolio from GitHub and Vercel, now folded into this updated version with live profile links, cleaner project cards, and direct deployment/source access.</p>
-        <div class="project-links"><a class="project-link" href="https://pinku-sharma-portfolio.vercel.app" target="_blank">Live Vercel</a><a class="project-link" href="https://github.com/Gradientblack9/Pinku_Sharma_Portfolio" target="_blank">GitHub Repo</a></div>
-        <div class="project-tags"><span class="p-tag">HTML</span><span class="p-tag">CSS</span><span class="p-tag">Portfolio</span><span class="p-tag">GitHub</span><span class="p-tag">Vercel</span></div>
+      <h3 class="more-title">More projects</h3>
+      <div class="archive">
+        <details>
+          <summary>Harvey Local <span>Sales automation</span><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
+          <p>I adapted Harvey to run eight sales workflows locally with Ollama, from researching prospects to drafting replies. Each product has its own database and context.</p>
+          <a href="https://github.com/Gradientblack9/harvey-local-multi-product-ai-sales-agent">View on GitHub</a>
+        </details>
+        <details>
+          <summary>School Influencer Discovery <span>Data analysis</span><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
+          <p>An offline Python dashboard that ranks commenters from imported LinkedIn posts by their relevance to school outreach. Each result links to the conversation behind it.</p>
+          <a href="https://github.com/Gradientblack9/linkedin-school-influencer-discovery">View on GitHub</a>
+        </details>
+        <details>
+          <summary>Goa Builder ID <span>Creative coding</span><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
+          <p>A browser-based badge maker for Hacker House Goa 2026. Attendees can upload a portrait, customize their badge and download it using the Canvas API.</p>
+          <a href="https://github.com/Gradientblack9/Hacker-House-2026">View on GitHub</a>
+          <a href="https://hacker-house-2026.vercel.app/">Open live demo</a>
+        </details>
+        <details>
+          <summary>Mini Content Engine <span>Backend</span><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
+          <p>An Express API that queues product briefs in PostgreSQL, tracks each job and optionally refines the prompt with Gemini. The prototype simulates the image generation step.</p>
+          <a href="https://github.com/Gradientblack9/mini-content-engine">View on GitHub</a>
+        </details>
+        <details>
+          <summary>Cyber-Sphere <span>Online safety</span><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
+          <p>A Next.js toolkit for checking suspicious messages, links and QR codes in English and Hindi. It uses Firebase and Genkit to guide users through a safety check.</p>
+          <a href="https://github.com/Gradientblack9/cyber-sphere-enhanced-fixed">View on GitHub</a>
+          <a href="https://cyber-sphere-enhanced-fixed.vercel.app/">Open live demo</a>
+        </details>
+        <details>
+          <summary>SahayakAI <span>Public services</span><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
+          <p>A WhatsApp assistant for Indian farmers. It explains welfare schemes in simple Hindi, checks PM-Kisan application details one at a time, and prepares a PDF for human review.</p>
+          <a href="mailto:pinku_243048@saitm.ac.in?subject=SahayakAI">Ask me about SahayakAI</a>
+        </details>
       </div>
+    </section>
 
-      <div class="card project-card">
-        <div class="glass-edge"></div>
-        <div class="project-card-header"><span class="project-card-num">003 / 2025</span><span class="project-card-arrow">↗</span></div>
-        <h3>SahayakAI — WhatsApp AI Assistant for Farmers</h3>
-        <p class="project-desc">A WhatsApp-first assistant that helps rural Indian farmers discover, apply for, and track welfare schemes in simple Hindi. It collects PM-Kisan details one step at a time, validates fields, generates PDFs, and keeps sensitive government-service handoffs human-safe.</p>
-        <div class="project-tags"><span class="p-tag">Node.js</span><span class="p-tag">TypeScript</span><span class="p-tag">WhatsApp API</span><span class="p-tag">pdf-lib</span><span class="p-tag">SDG 1</span><span class="p-tag">SDG 10</span><span class="p-tag">SDG 16</span></div>
+    <section id="about" class="wrap chapter divided" aria-labelledby="about-title">
+      <div class="bio reveal">
+        <p class="eyebrow meta">02 / About</p>
+        <h2 id="about-title">About me<span class="period">.</span></h2>
+        <p>I’m Pinku, a third-year computer science student at SAITM in Gurugram. I like building software that meets people in the languages and apps they already use.</p>
+        <p>That’s why I built SahayakAI around WhatsApp. A farmer can ask about a government scheme in Hindi and work through the application one question at a time.</p>
+        <p>When I’m away from the keyboard, you’ll usually find me on a badminton court.</p>
+        <div class="education">
+          <strong>B.Tech in Computer Science Engineering</strong>
+          <span>SAITM, Gurugram · 2024 – 2028</span>
+          <span>Google Campus Ambassador · English &amp; Hindi</span>
+        </div>
       </div>
-    </div>
-  </div>
-</section>
-
-<!-- EDUCATION & CERTS -->
-<section id="education">
-  <div class="reveal">
-    <p class="section-label">// Education</p>
-    <div class="edu-card">
-      <div class="edu-year">Sep 2024 — Aug 2028</div>
-      <h3>B.Tech — Computer Science Engineering</h3>
-      <p>SAITM, Gurugram, Haryana<br>Third-year student specializing in AI-powered applications and full-stack development.</p>
-    </div>
-  </div>
-  <div class="reveal">
-    <p class="section-label">// Certifications & Activities</p>
-    <div class="cert-list">
-      <div class="cert-item"><div class="cert-dot"></div><span class="cert-name">Google Campus Ambassador</span></div>
-      <div class="cert-item"><div class="cert-dot"></div><span class="cert-name">C & Python Programming</span></div>
-      <div class="cert-item"><div class="cert-dot"></div><span class="cert-name">DBMS Certification</span></div>
-      <div class="cert-item"><div class="cert-dot"></div><span class="cert-name">Generative AI & Prompt Engineering</span></div>
-      <div class="cert-item"><div class="cert-dot"></div><span class="cert-name">Badminton Enthusiast 🏸</span></div>
-      <div class="cert-item"><div class="cert-dot"></div><span class="cert-name">Languages: English, Hindi</span></div>
-    </div>
-  </div>
-</section>
-
-<!-- CONTACT -->
-<section id="contact">
-  <p class="section-label reveal">// Get In Touch</p>
-  <h2 class="contact-big reveal">Let's build<br>something <span class="acc">silver</span><br>together.</h2>
-  <p class="contact-sub reveal">Open to internships, collaborations &amp; cool projects.<br>Reach me at <a href="mailto:pinku_243048@saitm.ac.in">pinku_243048@saitm.ac.in</a></p>
-  <div class="cta-row reveal">
-    <a href="mailto:pinku_243048@saitm.ac.in" class="cta-btn"><span>◈</span><span>Send Email</span><span>→</span></a>
-    <a href="tel:+917011424701" class="cta-btn ghost"><span>+91 7011424701</span></a>
-    <a href="https://github.com/Gradientblack9" class="cta-btn ghost" target="_blank"><span>GitHub ↗</span></a>
-  </div>
-</section>
-
-<footer>
-  <span>© 2026 Pinku Sharma</span>
-  <span>CS Student · New Delhi, India</span>
-  <span>Built with ◈ patience</span>
-</footer>
-
-<script>
-/* ══════════════════════════════
-   LENIS — buttery-smooth, GPU-driven
-   scrolling + fast section transitions
-══════════════════════════════ */
-let lenis;
-(function initLenis(){
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
-  if (typeof Lenis === 'undefined' || reduceMotion || isTouchDevice) return;
-
-  lenis = new Lenis({
-    duration: 1.0,                 // fast, not draggy
-    easing: t => 1 - Math.pow(1 - t, 4), // quartic-out — quick settle
-    smoothWheel: true,
-    wheelMultiplier: 1.05,
-    touchMultiplier: 1.3,
-    syncTouch: false
-  });
-
-  // Drive Lenis from the same rAF tick GSAP already uses — one clock,
-  // zero jank, and ScrollTrigger stays perfectly in sync with it.
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add((time) => { lenis.raf(time * 1000); });
-  gsap.ticker.lagSmoothing(0);
-
-  // Snappy nav + in-page anchor links: short, decisive easing
-  // instead of the browser's slower native smooth-scroll.
-  document.querySelectorAll('a[href^="#"]').forEach(link => {
-    link.addEventListener('click', (e) => {
-      const id = link.getAttribute('href');
-      const target = id.length > 1 ? document.querySelector(id) : null;
-      if (!target) return;
-      e.preventDefault();
-      lenis.scrollTo(target, {
-        duration: 0.9,
-        easing: t => 1 - Math.pow(1 - t, 3),
-        offset: -70
-      });
-    });
-  });
-})();
-
-/* ══ LOADER ══ */
-let pct = 0;
-const pctEl = document.getElementById('loader-pct');
-const loaderEl = document.getElementById('loader');
-const pctTimer = setInterval(() => {
-  pct = Math.min(pct + Math.random() * 4 + 1, 99);
-  pctEl.textContent = Math.floor(pct) + '%';
-}, 60);
-window.addEventListener('load', () => {
-  clearInterval(pctTimer);
-  pctEl.textContent = '100%';
-  setTimeout(() => {
-    loaderEl.classList.add('hidden');
-    document.body.style.overflow = '';
-  }, 500);
-});
-// Fallback
-setTimeout(() => loaderEl.classList.add('hidden'), 3500);
-
-/* ══ PRISM BACKGROUND (see module script near end of body) ══ */
-
-/* ══ CURSOR (desktop only) ══ */
-const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
-const cur = document.getElementById('cursor'), ring = document.getElementById('cursor-ring');
-if (!isTouchDevice) {
-let cx=0, cy=0, rx=0, ry=0;
-document.addEventListener('mousemove', e => { cx=e.clientX; cy=e.clientY; cur.style.left=cx+'px'; cur.style.top=cy+'px'; });
-(function lr() { rx+=(cx-rx)*.1; ry+=(cy-ry)*.1; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(lr); })();
-function bindCursorHover(el){
-  el.addEventListener('mouseenter', () => { cur.style.width='5px'; cur.style.height='5px'; ring.style.width='52px'; ring.style.height='52px'; cur.style.boxShadow='0 0 16px rgba(192,192,192,0.95)'; });
-  el.addEventListener('mouseleave', () => { cur.style.width='10px'; cur.style.height='10px'; ring.style.width='34px'; ring.style.height='34px'; cur.style.boxShadow='0 0 8px rgba(192,192,192,0.6)'; });
-}
-document.querySelectorAll('a,button,.project-card,.skill-orb,.stat-box,.cert-item,.sdg-chip,.hero-glass-pill,.cta-btn').forEach(bindCursorHover);
-}
-
-/* ══ 3D TILT on project cards ══ */
-document.querySelectorAll('.tilt-card').forEach(card => {
-  card.addEventListener('mousemove', e => {
-    const r = card.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width  - 0.5;
-    const y = (e.clientY - r.top)  / r.height - 0.5;
-    card.style.transform = `perspective(900px) rotateY(${x * 5}deg) rotateX(${-y * 4}deg) scale3d(1.01,1.01,1.01)`;
-  });
-  card.addEventListener('mouseleave', () => {
-    card.style.transform = 'perspective(900px) rotateY(0deg) rotateX(0deg) scale3d(1,1,1)';
-  });
-});
-
-/* ══ MARQUEE ══ */
-const skills = ['Python','JavaScript','React','Node.js','Claude AI','Prompt Engineering','WhatsApp API','HTML · CSS','SQL · DBMS','Data Structures','Git','pdf-lib','Generative AI'];
-const track = document.getElementById('marquee-track');
-[...skills,...skills].forEach(s => {
-  const el = document.createElement('div'); el.className='marquee-item';
-  el.innerHTML=`${s} <span>◈</span>`; track.appendChild(el);
-});
-
-/* ══ SKILLS — floating logo cards, generated + individually animated ══ */
-const skillData = [
-  { name:'Python',            tag:'Core Language',   slug:'python',            brand:'#3776AB' },
-  { name:'JavaScript',        tag:'Web Dev',          slug:'javascript',        brand:'#F7DF1E' },
-  { name:'React',             tag:'Frontend',         slug:'react',             brand:'#61DAFB' },
-  { name:'Node.js',           tag:'Backend',          slug:'nodedotjs',         brand:'#5FA04E' },
-  { name:'HTML5',             tag:'Markup',           slug:'html5',             brand:'#E34F26' },
-  { name:'CSS3',              tag:'Styling',          slug:'css3',              brand:'#1572B6' },
-  { name:'Git',               tag:'Version Control',  slug:'git',               brand:'#F05032' },
-  { name:'Claude AI',         tag:'AI Integration',   slug:'anthropic',         brand:'#D97757' },
-  { name:'MySQL',             tag:'Database',         slug:'mysql',             brand:'#4479A1' },
-  { name:'WhatsApp API',      tag:'Messaging',        slug:'whatsapp',          brand:'#25D366' },
-  { name:'DSA',               tag:'CS Fundamentals',  slug:'leetcode',          brand:'#FFA116' },
-  { name:'pdf-lib',           tag:'Document Gen',     slug:'adobeacrobatreader',brand:'#DC241F' }
-];
-const skillsField = document.getElementById('skillsField');
-if (skillsField) {
-  skillData.forEach((s, i) => {
-    const delayMod = i % 4;
-    const wrap = document.createElement('div');
-    wrap.className = `skill-orb-wrap reveal${delayMod ? ' reveal-delay-' + delayMod : ''}`;
-
-    const orb = document.createElement('div');
-    orb.className = 'skill-orb';
-    orb.style.setProperty('--brand', s.brand);
-    orb.style.setProperty('--fd', (5 + (i % 5) * 0.7).toFixed(1) + 's');
-    orb.style.setProperty('--fy', (i % 2 === 0 ? -1 : 1) * (8 + (i % 4) * 3) + 'px');
-    orb.style.setProperty('animation-delay', (-(i * 0.55)).toFixed(2) + 's');
-
-    const icon = isTouchDevice ? '' : `<div class="skill-orb-icon"><img src="https://cdn.simpleicons.org/${s.slug}/C0C0C0" alt="${s.name} logo" width="36" height="36" loading="lazy"></div>`;
-    orb.innerHTML = `${icon}<span class="skill-orb-name">${s.name}</span><span class="skill-orb-tag">${s.tag}</span>`;
-    wrap.appendChild(orb);
-    skillsField.appendChild(wrap);
-    if (typeof bindCursorHover === 'function') bindCursorHover(orb);
-  });
-}
-
-/* ══ SCROLL REVEAL + STAT COUNT + SKILL BARS ══ */
-const obs = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if(!e.isIntersecting) return;
-    e.target.classList.add('visible');
-    const n = e.target.querySelector('.stat-num[data-count]');
-    if(n) {
-      const tgt=+n.dataset.count; let curr=0; const step=tgt/55;
-      const iv = setInterval(()=>{ curr=Math.min(curr+step,tgt); n.textContent=Math.round(curr)+(tgt>100?'':'+'); if(curr>=tgt)clearInterval(iv); }, 28);
-    }
-  });
-}, { threshold: 0.1 });
-document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
-
-/* ══ PARALLAX HERO ══ */
-if (!isTouchDevice) window.addEventListener('scroll', () => {
-  const y = window.scrollY;
-  const orb1 = document.querySelector('.orb-1');
-  const orb2 = document.querySelector('.orb-2');
-  if(orb1) orb1.style.transform = `translateY(${y*0.18}px)`;
-  if(orb2) orb2.style.transform = `translateY(${y*0.1}px)`;
-});
-</script>
-
-
-<script>
-/* ══════════════════════════════
-   PROJECT CARD SWAP
-   Ported from React Bits <CardSwap/> (gsap) to vanilla JS
-══════════════════════════════ */
-(function () {
-  function initProjectCardSwap() {
-    const container = document.getElementById('projectsCardSwap');
-    if (!container || typeof gsap === 'undefined' || window.matchMedia('(pointer: coarse)').matches) return;
-
-    const cards = Array.from(container.children).filter(el => el.classList.contains('card'));
-    if (cards.length < 2) return;
-
-    const cardDistance = window.innerWidth < 768 ? 28 : 42;
-    const verticalDistance = window.innerWidth < 768 ? 32 : 48;
-    const dropDistance = window.innerWidth < 768 ? 150 : 230;
-    const delay = 2000;
-    const pauseOnHover = true;
-    const skewAmount = 5;
-
-    const config = {
-      ease: 'power2.inOut',
-      durDrop: 0.32,
-      durMove: 0.42,
-      durReturn: 0.42,
-      promoteOverlap: 0.6,
-      returnDelay: 0.05
-    };
-
-    const makeSlot = (i, distX, distY, total) => ({
-      x: i * distX,
-      y: -i * distY,
-      z: -i * distX * 1.5,
-      zIndex: total - i
-    });
-
-    const placeNow = (el, slot, skew) =>
-      gsap.set(el, {
-        x: slot.x, y: slot.y, z: slot.z,
-        xPercent: -50, yPercent: -50,
-        skewY: skew,
-        transformOrigin: 'center center',
-        zIndex: slot.zIndex,
-        force3D: true
-      });
-
-    let order = cards.map((_, i) => i);
-    let intervalId = null;
-    let tl = null;
-    let isAnimating = false;
-
-    cards.forEach((card, i) => {
-      placeNow(card, makeSlot(i, cardDistance, verticalDistance, cards.length), skewAmount);
-    });
-
-    function swap() {
-      if (isAnimating || order.length < 2) return;
-      isAnimating = true;
-      const [front, ...rest] = order;
-      const elFront = cards[front];
-      tl = gsap.timeline({
-        onComplete: () => {
-          order = [...rest, front];
-          isAnimating = false;
-        }
-      });
-
-      tl.to(elFront, { y: `+=${dropDistance}`, duration: config.durDrop, ease: config.ease });
-      tl.addLabel('promote', `-=${config.durDrop * config.promoteOverlap}`);
-
-      rest.forEach((idx, i) => {
-        const el = cards[idx];
-        const slot = makeSlot(i, cardDistance, verticalDistance, cards.length);
-        tl.set(el, { zIndex: slot.zIndex }, 'promote');
-        tl.to(el, { x: slot.x, y: slot.y, z: slot.z, duration: config.durMove, ease: config.ease }, `promote+=${i * 0.15}`);
-      });
-
-      const backSlot = makeSlot(cards.length - 1, cardDistance, verticalDistance, cards.length);
-      tl.addLabel('return', `promote+=${config.durMove * config.returnDelay}`);
-      tl.call(() => gsap.set(elFront, { zIndex: backSlot.zIndex }), undefined, 'return');
-      tl.to(elFront, { x: backSlot.x, y: backSlot.y, z: backSlot.z, duration: config.durReturn, ease: config.ease }, 'return');
-    }
-
-    function startInterval() {
-      swap();
-      intervalId = window.setInterval(swap, delay);
-    }
-
-    startInterval();
-
-    if (pauseOnHover) {
-      container.addEventListener('mouseenter', () => {
-        tl?.pause();
-        clearInterval(intervalId);
-      });
-      container.addEventListener('mouseleave', () => {
-        tl?.play();
-        intervalId = window.setInterval(swap, delay);
-      });
-    }
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initProjectCardSwap);
-  } else {
-    initProjectCardSwap();
-  }
-})();
-</script>
-
-<script type="module">
-/* ══════════════════════════════
-   PRISM PAGE BACKGROUND
-   Ported from React Bits <Prism/> (ogl) to vanilla JS
-══════════════════════════════ */
-import { Renderer, Triangle, Program, Mesh } from 'ogl';
-
-function initPrismBackground() {
-  const container = document.getElementById('prism-bg');
-  if (!container || window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  const opts = {
-    height: 3.5,
-    baseWidth: 5.5,
-    animationType: 'rotate',
-    glow: 0.85,
-    offset: { x: 0, y: 0 },
-    noise: 0.3,
-    transparent: true,
-    scale: 4.6,
-    hueShift: -0.15,
-    colorFrequency: 0.9,
-    saturationOverride: 0.4,
-    hoverStrength: 2,
-    inertia: 0.05,
-    bloom: 0.9,
-    suspendWhenOffscreen: false,
-    timeScale: 0.35
-  };
-
-  const H = Math.max(0.001, opts.height);
-  const BASE_HALF = Math.max(0.001, opts.baseWidth) * 0.5;
-  const GLOW = Math.max(0.0, opts.glow);
-  const NOISE = Math.max(0.0, opts.noise);
-  const offX = opts.offset?.x ?? 0;
-  const offY = opts.offset?.y ?? 0;
-  const SAT = opts.saturationOverride ?? (opts.transparent ? 1.5 : 1);
-  const SCALE = Math.max(0.001, opts.scale);
-  const HUE = opts.hueShift || 0;
-  const CFREQ = Math.max(0.0, opts.colorFrequency || 1);
-  const BLOOM = Math.max(0.0, opts.bloom || 1);
-  const TS = Math.max(0, opts.timeScale || 1);
-
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const renderer = new Renderer({ dpr, alpha: opts.transparent, antialias: false });
-  const gl = renderer.gl;
-  gl.disable(gl.DEPTH_TEST);
-  gl.disable(gl.CULL_FACE);
-  gl.disable(gl.BLEND);
-
-  Object.assign(gl.canvas.style, {
-    position: 'absolute', inset: '0', width: '100%', height: '100%', display: 'block'
-  });
-  container.appendChild(gl.canvas);
-
-  const vertex = `
-    attribute vec2 position;
-    void main() { gl_Position = vec4(position, 0.0, 1.0); }
-  `;
-
-  const fragment = `
-    precision highp float;
-    uniform vec2  iResolution;
-    uniform float iTime;
-    uniform float uHeight;
-    uniform float uBaseHalf;
-    uniform mat3  uRot;
-    uniform int   uUseBaseWobble;
-    uniform float uGlow;
-    uniform vec2  uOffsetPx;
-    uniform float uNoise;
-    uniform float uSaturation;
-    uniform float uHueShift;
-    uniform float uColorFreq;
-    uniform float uBloom;
-    uniform float uCenterShift;
-    uniform float uInvBaseHalf;
-    uniform float uInvHeight;
-    uniform float uMinAxis;
-    uniform float uPxScale;
-    uniform float uTimeScale;
-
-    vec4 tanh4(vec4 x){ vec4 e2x = exp(2.0*x); return (e2x - 1.0) / (e2x + 1.0); }
-    float rand(vec2 co){ return fract(sin(dot(co, vec2(12.9898, 78.233))) * 43758.5453123); }
-
-    float sdOctaAnisoInv(vec3 p){
-      vec3 q = vec3(abs(p.x) * uInvBaseHalf, abs(p.y) * uInvHeight, abs(p.z) * uInvBaseHalf);
-      float m = q.x + q.y + q.z - 1.0;
-      return m * uMinAxis * 0.5773502691896258;
-    }
-    float sdPyramidUpInv(vec3 p){
-      float oct = sdOctaAnisoInv(p);
-      return max(oct, -p.y);
-    }
-    mat3 hueRotation(float a){
-      float c = cos(a), s = sin(a);
-      mat3 W = mat3(0.299,0.587,0.114, 0.299,0.587,0.114, 0.299,0.587,0.114);
-      mat3 U = mat3(0.701,-0.587,-0.114, -0.299,0.413,-0.114, -0.300,-0.588,0.886);
-      mat3 V = mat3(0.168,-0.331,0.500, 0.328,0.035,-0.500, -0.497,0.296,0.201);
-      return W + U * c + V * s;
-    }
-
-    void main(){
-      vec2 f = (gl_FragCoord.xy - 0.5 * iResolution.xy - uOffsetPx) * uPxScale;
-      float z = 5.0;
-      float d = 0.0;
-      vec3 p;
-      vec4 o = vec4(0.0);
-      float centerShift = uCenterShift;
-      float cf = uColorFreq;
-
-      mat2 wob = mat2(1.0);
-      if (uUseBaseWobble == 1) {
-        float t = iTime * uTimeScale;
-        float c0 = cos(t + 0.0);
-        float c1 = cos(t + 33.0);
-        float c2 = cos(t + 11.0);
-        wob = mat2(c0, c1, c2, c0);
-      }
-
-      const int STEPS = 100;
-      for (int i = 0; i < STEPS; i++) {
-        p = vec3(f, z);
-        p.xz = p.xz * wob;
-        p = uRot * p;
-        vec3 q = p;
-        q.y += centerShift;
-        d = 0.1 + 0.2 * abs(sdPyramidUpInv(q));
-        z -= d;
-        o += (sin((p.y + z) * cf + vec4(0.0, 1.0, 2.0, 3.0)) + 1.0) / d;
-      }
-
-      o = tanh4(o * o * (uGlow * uBloom) / 1e5);
-      vec3 col = o.rgb;
-      float n = rand(gl_FragCoord.xy + vec2(iTime));
-      col += (n - 0.5) * uNoise;
-      col = clamp(col, 0.0, 1.0);
-
-      float L = dot(col, vec3(0.2126, 0.7152, 0.0722));
-      col = clamp(mix(vec3(L), col, uSaturation), 0.0, 1.0);
-
-      if (abs(uHueShift) > 0.0001) {
-        col = clamp(hueRotation(uHueShift) * col, 0.0, 1.0);
-      }
-      gl_FragColor = vec4(col, o.a);
-    }
-  `;
-
-  const geometry = new Triangle(gl);
-  const iResBuf = new Float32Array(2);
-  const offsetPxBuf = new Float32Array(2);
-
-  const program = new Program(gl, {
-    vertex, fragment,
-    uniforms: {
-      iResolution: { value: iResBuf },
-      iTime: { value: 0 },
-      uHeight: { value: H },
-      uBaseHalf: { value: BASE_HALF },
-      uUseBaseWobble: { value: 1 },
-      uRot: { value: new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]) },
-      uGlow: { value: GLOW },
-      uOffsetPx: { value: offsetPxBuf },
-      uNoise: { value: NOISE },
-      uSaturation: { value: SAT },
-      uHueShift: { value: HUE },
-      uColorFreq: { value: CFREQ },
-      uBloom: { value: BLOOM },
-      uCenterShift: { value: H * 0.25 },
-      uInvBaseHalf: { value: 1 / BASE_HALF },
-      uInvHeight: { value: 1 / H },
-      uMinAxis: { value: Math.min(BASE_HALF, H) },
-      uPxScale: { value: 1 / ((gl.drawingBufferHeight || 1) * 0.1 * SCALE) },
-      uTimeScale: { value: TS }
-    }
-  });
-  const mesh = new Mesh(gl, { geometry, program });
-
-  const resize = () => {
-    const w = container.clientWidth || 1;
-    const h = container.clientHeight || 1;
-    renderer.setSize(w, h);
-    iResBuf[0] = gl.drawingBufferWidth;
-    iResBuf[1] = gl.drawingBufferHeight;
-    offsetPxBuf[0] = offX * dpr;
-    offsetPxBuf[1] = offY * dpr;
-    program.uniforms.uPxScale.value = 1 / ((gl.drawingBufferHeight || 1) * 0.1 * SCALE);
-  };
-  const ro = new ResizeObserver(resize);
-  ro.observe(container);
-  resize();
-
-  const rotBuf = new Float32Array(9);
-  const t0 = performance.now();
-  let raf = 0;
-
-  const render = t => {
-    const time = (t - t0) * 0.001;
-    program.uniforms.iTime.value = time;
-
-    const tScaled = time * TS;
-    rotBuf[0] = 1; rotBuf[1] = 0; rotBuf[2] = 0;
-    rotBuf[3] = 0; rotBuf[4] = 1; rotBuf[5] = 0;
-    rotBuf[6] = 0; rotBuf[7] = 0; rotBuf[8] = 1;
-    program.uniforms.uRot.value = rotBuf;
-
-    renderer.render({ scene: mesh });
-    raf = requestAnimationFrame(render);
-  };
-  raf = requestAnimationFrame(render);
-}
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initPrismBackground);
-} else {
-  initPrismBackground();
-}
-</script>
-
-<script>
-/* ══════════════════════════════
-   HERO NAME — SplitText reveal
-   Ported from React Bits <SplitText/> (gsap) to vanilla JS
-══════════════════════════════ */
-(function () {
-  function initHeroNameSplit() {
-    const el = document.getElementById('heroNameSplit');
-    if (!el || typeof gsap === 'undefined' || typeof SplitText === 'undefined') return;
-
-    gsap.registerPlugin(ScrollTrigger, SplitText);
-
-    const run = () => {
-      const splitInstance = new SplitText(el, {
-        type: 'chars',
-        smartWrap: true,
-        charsClass: 'split-char',
-        reduceWhiteSpace: false
-      });
-
-      gsap.fromTo(
-        splitInstance.chars,
-        { opacity: 0, y: 40 },
-        {
-          opacity: 0.86,
-          y: 0,
-          duration: 1,
-          ease: 'power3.out',
-          stagger: 0.04,
-          scrollTrigger: { trigger: el, start: 'top 90%', once: true }
-        }
-      );
-    };
-
-    if (document.fonts && document.fonts.status !== 'loaded') {
-      document.fonts.ready.then(run);
-    } else {
-      run();
-    }
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initHeroNameSplit);
-  } else {
-    initHeroNameSplit();
-  }
-})();
-</script>
+      <div class="location reveal">
+        <div class="planet" aria-hidden="true">
+          <div class="globe"></div>
+          <span class="orbit"><i></i></span>
+          <span class="orbit"><i></i></span>
+        </div>
+        <p class="meta"><svg class="icon" aria-hidden="true"><use href="#pin"/></svg>New Delhi, India <span id="local-time"></span></p>
+      </div>
+    </section>
+
+    <section id="skills" class="wrap chapter divided" aria-labelledby="skills-title">
+      <div class="reveal">
+        <p class="eyebrow meta">03 / Skills</p>
+        <h2 id="skills-title">My toolkit<span class="period">.</span></h2>
+      </div>
+      <dl class="toolkit">
+        <div class="reveal"><dt>Languages</dt><dd>Python, TypeScript, JavaScript, C, SQL</dd></div>
+        <div class="reveal"><dt>Frontend</dt><dd>React, Next.js, HTML, CSS, Canvas</dd></div>
+        <div class="reveal"><dt>Backend &amp; data</dt><dd>FastAPI, Node.js, Express, PostgreSQL, MySQL, SQLite, Firebase</dd></div>
+        <div class="reveal"><dt>AI &amp; search</dt><dd>RAG, Mastra, Ollama, Gemini, Claude, Sarvam AI</dd></div>
+        <div class="reveal"><dt>Tools &amp; APIs</dt><dd>Git, GitHub, Vercel, WhatsApp API, pdf-lib</dd></div>
+        <div class="reveal"><dt>Coursework &amp; certifications</dt><dd>C and Python programming, DBMS, data structures, generative AI and prompt engineering</dd></div>
+      </dl>
+    </section>
+
+    <section id="contact" aria-labelledby="contact-title">
+      <div class="wrap chapter">
+        <div class="reveal">
+          <p class="eyebrow meta">04 / Contact</p>
+          <h2 id="contact-title">Let’s talk<span class="period">.</span></h2>
+          <p>Open to internships and collaborations.</p>
+          <div class="email">
+            <a href="mailto:pinku_243048@saitm.ac.in">pinku_243048@saitm.ac.in <svg class="icon" aria-hidden="true"><use href="#diagonal"/></svg></a>
+            <button class="round" id="copy" aria-label="Copy email address" title="Copy email address"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4q0-1-2-1H5Q3 3 3 5v9q0 2 2 2h1"/></svg></button>
+            <span role="status" id="copy-status"></span>
+          </div>
+          <a class="phone" href="tel:+917011424701">+91 70114 24701</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span>© 2026 Pinku Sharma</span>
+    <a href="https://github.com/Gradientblack9">GitHub</a>
+    <a href="https://www.linkedin.com/in/pinku-sharma-4b1b5b32a">LinkedIn</a>
+    <a class="top" href="#home">Back to top <svg class="icon up" aria-hidden="true"><use href="#arrow"/></svg></a>
+  </footer>
+  <dialog id="project-detail" aria-labelledby="detail-title">
+    <button class="round" id="close" aria-label="Close project details" autofocus><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button>
+    <div id="detail-body"></div>
+  </dialog>
 </body>
 </html>
