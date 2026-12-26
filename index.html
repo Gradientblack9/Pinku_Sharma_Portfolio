@@ -5,18 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pinku Sharma — AI &amp; Full-Stack Developer</title>
   <meta name="description" content="Pinku Sharma is a computer science student and developer in New Delhi building AI agents, multilingual voice interfaces and full-stack web apps. Explore projects, experience and contact details.">
-  <meta name="theme-color" content="#060606">
+  <meta name="theme-color" content="#acdeef">
   <meta property="og:title" content="Pinku Sharma — AI &amp; Full-Stack Developer">
   <meta property="og:description" content="AI agents, multilingual voice interfaces and web apps built by Pinku Sharma in New Delhi, India.">
-  <meta property="og:image" content="https://pinku-sharma-portfolio.vercel.app/assets/eclipse.webp">
+  <meta property="og:image" content="https://pinku-sharma-portfolio.vercel.app/assets/meadow.png">
   <meta property="og:type" content="website">
-  <link rel="icon" href="assets/ps.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/eclipse.webp" as="image">
+  <link rel="icon" href="assets/daisy.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/computer.svg" as="image">
   <link rel="stylesheet" href="style.css">
-  <noscript><style>.scene-controls, #menu, #copy { display: none }</style></noscript>
+  <noscript><style>#motion, #computer, #menu, #copy { display: none } #home { background: #b4dff6 url("assets/computer.svg") 86% 80% / 40% auto no-repeat }</style></noscript>
   <script defer src="main.js"></script>
-  <script defer src="sky.js"></script>
+  <script defer src="meadow.js"></script>
+  <script defer src="desktop.js"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
@@ -35,20 +36,17 @@
 
   <header class="site-header">
     <div class="wrap head-inner">
-      <a class="brand" href="#home" aria-label="Pinku Sharma home">
-        <svg viewBox="0 0 70 38" fill="currentColor" aria-hidden="true">
-          <path d="M10 3H32Q41 3 38 12L36 18Q34 24 27 24H13L9 35H0L6 17H25Q27 17 28 14L29 11H7Z"/>
-          <path d="M48 3H70L67 11H50L49 14Q48 16 51 16H58Q66 16 64 23L62 29Q60 35 52 35H28L31 27H52L53 24Q54 22 51 22H44Q36 22 39 14L41 8Q43 3 48 3Z"/>
-        </svg>
+      <a class="brand" href="#home" aria-label="pinku.dev — Pinku Sharma home">
+        <img src="assets/daisy.svg" alt="" width="36" height="36">pinku.dev
       </a>
       <nav id="nav" aria-label="Main">
-        <a href="#home" aria-current="location">Home</a>
         <a href="#projects">Projects</a>
         <a href="#about">About</a>
         <a href="#skills">Skills</a>
+        <a href="#certifications">Certifications</a>
       </nav>
       <div class="head-actions">
-        <a href="#contact" class="pill talk">Let’s talk <svg class="icon" aria-hidden="true"><use href="#diagonal"/></svg></a>
+        <a href="#contact" class="pill talk">Contact <svg class="icon" aria-hidden="true"><use href="#diagonal"/></svg></a>
         <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Open menu"><span></span><span></span></button>
       </div>
     </div>
@@ -56,51 +54,33 @@
 
   <main>
     <section id="home" aria-label="Introduction">
-      <div class="universe" aria-hidden="true">
-        <div class="landscapes">
-          <img class="scene visible" src="assets/eclipse.webp" alt="" width="1672" height="941" fetchpriority="high">
-          <img class="scene" src="assets/glacier.webp" alt="" width="1672" height="941" fetchpriority="low" decoding="async">
-          <img class="scene" src="assets/aurora.webp" alt="" width="1672" height="941" fetchpriority="low" decoding="async">
-        </div>
-        <canvas id="stars"></canvas>
-      </div>
+      <canvas id="meadow" aria-hidden="true"></canvas>
       <div class="wrap intro">
-        <div class="availability meta"><span class="beacon"></span>Available for work</div>
-        <h1><span>Pinku</span> <span>Sharma<span class="period">.</span></span></h1>
-        <p class="role">AI &amp; Full-Stack Developer</p>
-        <p class="pitch">I build AI agents and multilingual apps, from voice search to a Hindi chatbot for farmers.</p>
+        <h1>Pinku <span>Sharma</span></h1>
+        <p class="role">AI &amp; full-stack developer<br>based in New Delhi, India.</p>
         <div class="intro-actions">
-          <a href="#projects" class="pill primary">View projects <svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a href="#projects" class="pill primary"><img src="assets/folder.svg" width="23" height="20" alt="">View projects</a>
           <a class="round" href="https://github.com/Gradientblack9" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg class="icon" aria-hidden="true"><use href="#github"/></svg></a>
           <a class="round" href="https://www.linkedin.com/in/pinku-sharma-4b1b5b32a" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg class="icon" aria-hidden="true"><use href="#linkedin"/></svg></a>
         </div>
       </div>
-      <div class="wrap hero-foot">
-        <a class="scroll meta" href="#projects"><span class="mouse"></span>Scroll to explore</a>
-        <div class="scene-controls" role="group" aria-label="Landscape controls">
-          <button class="motion" id="motion" aria-label="Pause animations" title="Pause animations">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14m8-14v14"/><path class="play" d="m6 4 13 8-13 8Z"/></svg>
-          </button>
-          <div class="counter meta" aria-hidden="true"><span id="number">01</span><span class="meter"></span>03</div>
-          <button class="round prev" aria-label="Previous scene"><svg class="icon back" aria-hidden="true"><use href="#arrow"/></svg></button>
-          <button class="round next" aria-label="Next scene"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
-          <span id="scene-name" class="sr-only" aria-live="polite" aria-atomic="true">Scene 1 of 3, Solar eclipse</span>
-        </div>
-      </div>
+      <button id="computer" class="boot" aria-label="Click me! Open Pinku’s desktop" aria-haspopup="dialog"><span class="bubble">Click me!</span></button>
+      <button id="motion" aria-label="Pause animation" title="Pause animation">
+        <svg aria-hidden="true" viewBox="0 0 16 16"><path class="pause" d="M3 2h4v12H3zM10 2h4v12h-4z"/><path class="play" d="M3 1h2v1h2v2h3v2h3v1h2v2h-2v1h-3v2H7v2H5v1H3z"/></svg>
+      </button>
     </section>
 
     <section id="projects" class="wrap chapter" aria-labelledby="work-title">
       <div class="section-head reveal">
         <div>
-          <p class="eyebrow meta">01 / Work</p>
-          <h2 id="work-title">Selected projects<span class="period">.</span></h2>
+          <h2 id="work-title">Selected projects</h2>
         </div>
         <a class="text-link" href="https://github.com/Gradientblack9?tab=repositories" target="_blank" rel="noopener">All repositories <svg class="icon" aria-hidden="true"><use href="#diagonal"/></svg></a>
       </div>
       <div class="gallery">
         <article class="project reveal">
-          <div class="cover"><img loading="lazy" src="assets/crew.webp" width="832" height="466" alt=""></div>
           <h3><a href="https://github.com/Gradientblack9/OpenCrewBot-2.0">OpenCrewBot 2.0 <svg class="icon" aria-hidden="true"><use href="#diagonal"/></svg></a></h3>
+          <div class="cover"><img loading="lazy" src="assets/crew.svg" width="96" height="96" alt=""></div>
           <p>A workspace where eight AI agents split up tasks and pause for human approval.</p>
           <ul class="tags"><li>Next.js</li><li>TypeScript</li><li>Mastra</li><li>libSQL</li></ul>
           <template>
@@ -110,8 +90,8 @@
           </template>
         </article>
         <article class="project reveal">
-          <div class="cover"><img loading="lazy" src="assets/voice.webp" width="832" height="466" alt=""></div>
           <h3><a href="https://github.com/Gradientblack9/voice-rag-hacker-house-goa-2026">Voice RAG <svg class="icon" aria-hidden="true"><use href="#diagonal"/></svg></a></h3>
+          <div class="cover"><img loading="lazy" src="assets/voice.svg" width="96" height="96" alt=""></div>
           <p>Ask a question by voice in five languages and get an answer with sources you can check.</p>
           <ul class="tags"><li>Python</li><li>FastAPI</li><li>Sarvam AI</li><li>RAG</li></ul>
           <template>
@@ -121,24 +101,24 @@
           </template>
         </article>
         <article class="project reveal">
-          <div class="cover"><img loading="lazy" src="assets/signal.webp" width="832" height="466" alt=""></div>
           <h3><a href="https://github.com/Gradientblack9/Signall">Signal Stack <svg class="icon" aria-hidden="true"><use href="#diagonal"/></svg></a></h3>
+          <div class="cover"><img loading="lazy" src="assets/signal.svg" width="96" height="96" alt=""></div>
           <p>A weekly briefing that ranks company news and traces every update back to its source.</p>
           <ul class="tags"><li>FastAPI</li><li>SQLite</li><li>Gemini</li></ul>
           <template>
-            <p>Tracking a company can mean opening dozens of tabs every week. I built a scheduled service that checks a list of approved sources and ranks new information by relevance.</p>
+            <p>I built a scheduled service that checks approved sources for company news and ranks each update by relevance.</p>
             <p>Readers can skim the weekly report, then follow a citation to the original announcement or review the evidence in the dashboard.</p>
             <a class="text-link" href="https://signalstack01.vercel.app/">Open live demo</a>
             <a class="text-link" href="https://github.com/Gradientblack9/Signall/tree/main/docs/sample_reports">Sample reports</a>
           </template>
         </article>
         <article class="project reveal">
-          <div class="cover"><img loading="lazy" src="assets/sentinel.webp" width="832" height="466" alt=""></div>
           <h3><a href="https://github.com/Gradientblack9/sentinel-prototype">Sentinel <svg class="icon" aria-hidden="true"><use href="#diagonal"/></svg></a></h3>
+          <div class="cover"><img loading="lazy" src="assets/sentinel.svg" width="96" height="96" alt=""></div>
           <p>A safety dashboard prototype that spots recurring hazards across four sample worksites.</p>
           <ul class="tags"><li>JavaScript</li><li>Node.js</li><li>CSV</li></ul>
           <template>
-            <p>A near miss might look isolated until a similar report comes in from another site. Sentinel connects those reports in a graph and highlights the words that triggered the match.</p>
+            <p>Sentinel connects similar incident reports in a graph and highlights the words that triggered each match.</p>
             <p>I used transparent matching rules and sample reports so a reviewer can inspect each connection and decide whether it needs attention.</p>
             <a class="text-link" href="https://sentinel-prototype-delta.vercel.app/">Open live demo</a>
           </template>
@@ -182,13 +162,12 @@
       </div>
     </section>
 
-    <section id="about" class="wrap chapter divided" aria-labelledby="about-title">
+    <section id="about" aria-labelledby="about-title">
+      <div class="wrap chapter divided">
       <div class="bio reveal">
-        <p class="eyebrow meta">02 / About</p>
-        <h2 id="about-title">About me<span class="period">.</span></h2>
-        <p>I’m Pinku, a third-year computer science student at SAITM in Gurugram. I like building software that meets people in the languages and apps they already use.</p>
-        <p>That’s why I built SahayakAI around WhatsApp. A farmer can ask about a government scheme in Hindi and work through the application one question at a time.</p>
-        <p>When I’m away from the keyboard, you’ll usually find me on a badminton court.</p>
+        <h2 id="about-title">About me</h2>
+        <p>I’m a third-year computer science student in Gurugram. I build web apps and AI tools in Python and TypeScript.</p>
+        <p>For SahayakAI, I built a WhatsApp assistant that walks farmers through PM-Kisan applications in Hindi. At Hacker House Goa, I worked on voice search across five languages.</p>
         <div class="education">
           <strong>B.Tech in Computer Science Engineering</strong>
           <span>SAITM, Gurugram · 2024 – 2028</span>
@@ -196,35 +175,100 @@
         </div>
       </div>
       <div class="location reveal">
-        <div class="planet" aria-hidden="true">
-          <div class="globe"></div>
-          <span class="orbit"><i></i></span>
-          <span class="orbit"><i></i></span>
-        </div>
+        <button class="boot desk" aria-label="Open desktop" aria-haspopup="dialog">
+          <img src="assets/computer.svg" alt="" loading="lazy" width="248" height="216">
+          <span class="mini-face" aria-hidden="true">:)</span>
+          <span class="bubble">Open desktop</span>
+        </button>
         <p class="meta"><svg class="icon" aria-hidden="true"><use href="#pin"/></svg>New Delhi, India <span id="local-time"></span></p>
+      </div>
       </div>
     </section>
 
-    <section id="skills" class="wrap chapter divided" aria-labelledby="skills-title">
-      <div class="reveal">
-        <p class="eyebrow meta">03 / Skills</p>
-        <h2 id="skills-title">My toolkit<span class="period">.</span></h2>
+    <section id="skills" class="wrap chapter" aria-labelledby="skills-title">
+      <div class="section-head reveal">
+        <h2 id="skills-title">Skills</h2>
       </div>
-      <dl class="toolkit">
-        <div class="reveal"><dt>Languages</dt><dd>Python, TypeScript, JavaScript, C, SQL</dd></div>
-        <div class="reveal"><dt>Frontend</dt><dd>React, Next.js, HTML, CSS, Canvas</dd></div>
-        <div class="reveal"><dt>Backend &amp; data</dt><dd>FastAPI, Node.js, Express, PostgreSQL, MySQL, SQLite, Firebase</dd></div>
-        <div class="reveal"><dt>AI &amp; search</dt><dd>RAG, Mastra, Ollama, Gemini, Claude, Sarvam AI</dd></div>
-        <div class="reveal"><dt>Tools &amp; APIs</dt><dd>Git, GitHub, Vercel, WhatsApp API, pdf-lib</dd></div>
-        <div class="reveal"><dt>Coursework &amp; certifications</dt><dd>C and Python programming, DBMS, data structures, generative AI and prompt engineering</dd></div>
-      </dl>
+      <div class="workbench reveal">
+        <div class="disk-list" aria-label="Skill categories" role="group">
+          <button aria-pressed="true">All skills</button>
+          <button aria-pressed="false">Languages</button>
+          <button aria-pressed="false">Frontend</button>
+          <button aria-pressed="false">Backend &amp; data</button>
+          <button aria-pressed="false">AI &amp; search</button>
+          <button aria-pressed="false">Tools &amp; APIs</button>
+          <button aria-pressed="false">CS fundamentals</button>
+          <button aria-pressed="false">Data science</button>
+        </div>
+        <div class="skill-screen">
+          <div class="bar"><img width="27" height="27" src="assets/skills.svg" alt=""><span id="category" aria-live="polite">All skills</span></div>
+          <dl class="toolkit">
+            <div><dt>Languages</dt><dd>Python, TypeScript, JavaScript, C, C++, SQL</dd></div>
+            <div><dt>Frontend</dt><dd>React, Next.js, HTML5, CSS3, Canvas</dd></div>
+            <div><dt>Backend &amp; data</dt><dd>FastAPI, Node.js, Express, PostgreSQL, MySQL, SQLite, Firebase, DBMS</dd></div>
+            <div><dt>AI &amp; search</dt><dd>Generative AI, RAG, Mastra, Ollama, Gemini, Claude, Sarvam AI, Genkit, prompt engineering</dd></div>
+            <div><dt>Tools &amp; APIs</dt><dd>Git, GitHub, Vercel, WhatsApp API, pdf-lib</dd></div>
+            <div><dt>CS fundamentals</dt><dd>Data structures and algorithms, database management systems</dd></div>
+            <div><dt>Data science</dt><dd>pandas, Matplotlib, NumPy, data cleaning, data visualization</dd></div>
+          </dl>
+          <div class="skill-demo" hidden>
+            <div id="skill-items"></div>
+            <div class="example">
+              <img alt="" width="96" height="96">
+              <div><p id="skill-note"></p><button class="text-link" id="example-project"></button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="certifications" class="wrap chapter" aria-labelledby="cert-title">
+      <h2 class="reveal" id="cert-title">Certifications</h2>
+      <ul class="certs">
+        <li class="reveal">
+          <a href="https://www.kaggle.com/learn/certification/pinkusharmaa/pandas" target="_blank" rel="noopener">
+            <img src="assets/certificate.svg" width="96" height="96" alt="">
+            <span>Pandas<small>Kaggle · Aug 2026</small></span>
+            <svg class="icon" aria-hidden="true"><use href="#diagonal"/></svg>
+          </a>
+        </li>
+        <li class="reveal">
+          <a href="https://www.netacad.com/recognitions/verify/2d9118f1-182c-400f-b91a-0cdc6700dd38" target="_blank" rel="noopener">
+            <img src="assets/certificate.svg" width="96" height="96" alt="">
+            <span>Data Science Essentials with Python<small>Cisco Networking Academy · Jul 2026</small></span>
+            <svg class="icon" aria-hidden="true"><use href="#diagonal"/></svg>
+          </a>
+        </li>
+        <li class="reveal">
+          <a href="https://www.credly.com/badges/c71e70c8-6d4b-4f06-98e0-0d7ba7aa7141/linked_in_profile" target="_blank" rel="noopener">
+            <img src="assets/certificate.svg" width="96" height="96" alt="">
+            <span>Artificial Intelligence Fundamentals<small>IBM SkillsBuild · Jul 2026</small></span>
+            <svg class="icon" aria-hidden="true"><use href="#diagonal"/></svg>
+          </a>
+        </li>
+        <li class="reveal">
+          <a href="https://www.sololearn.com/en/certificates/CC-2GGYCEEN" target="_blank" rel="noopener">
+            <img src="assets/certificate.svg" width="96" height="96" alt="">
+            <span>Introduction to C++<small>Sololearn · Jul 2026</small></span>
+            <svg class="icon" aria-hidden="true"><use href="#diagonal"/></svg>
+          </a>
+        </li>
+      </ul>
+      <details class="training">
+        <summary>Earlier training &amp; certifications <svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
+        <ul>
+          <li>C &amp; Python Programming</li>
+          <li>Database Management Systems (DBMS)</li>
+          <li>Generative AI &amp; Prompt Engineering</li>
+        </ul>
+      </details>
     </section>
 
     <section id="contact" aria-labelledby="contact-title">
       <div class="wrap chapter">
+        <a class="letter" href="mailto:pinku_243048@saitm.ac.in" aria-label="Email Pinku"><img src="assets/letter.svg" width="192" height="192" alt=""></a>
         <div class="reveal">
-          <p class="eyebrow meta">04 / Contact</p>
-          <h2 id="contact-title">Let’s talk<span class="period">.</span></h2>
+          <h2 id="contact-title">Contact</h2>
           <p>Open to internships and collaborations.</p>
           <div class="email">
             <a href="mailto:pinku_243048@saitm.ac.in">pinku_243048@saitm.ac.in <svg class="icon" aria-hidden="true"><use href="#diagonal"/></svg></a>
@@ -242,6 +286,33 @@
     <a href="https://www.linkedin.com/in/pinku-sharma-4b1b5b32a">LinkedIn</a>
     <a class="top" href="#home">Back to top <svg class="icon up" aria-hidden="true"><use href="#arrow"/></svg></a>
   </footer>
+  <dialog id="desktop" aria-labelledby="desktop-title">
+    <div class="bar">
+      <button id="app-back" aria-label="Return to desktop" hidden><svg class="icon back" aria-hidden="true"><use href="#arrow"/></svg></button>
+      <span id="desktop-title">PinkuOS</span>
+      <button id="shutdown" aria-label="Close desktop" autofocus><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button>
+    </div>
+    <div class="desktop-body">
+      <div class="apps">
+        <button data-app="projects"><img src="assets/folder.svg" alt="">Projects</button>
+        <button data-app="about"><img src="assets/profile.svg" alt="">About me</button>
+        <button data-app="skills"><img src="assets/skills.svg" alt="">Skills</button>
+        <button data-app="certifications"><img src="assets/certificate.svg" alt="">Certificates</button>
+        <button data-app="paint"><img src="assets/paint.svg" alt="">Pixel paint</button>
+        <a href="mailto:pinku_243048@saitm.ac.in"><img src="assets/letter.svg" alt="">Mail</a>
+      </div>
+      <div class="files" hidden></div>
+      <div class="paint" hidden>
+        <div class="palette" role="group" aria-label="Paint colors"></div>
+        <div class="easel"><canvas id="drawing" width="40" height="24" tabindex="0" aria-label="Pixel painting. Use arrow keys to move, space to paint or drag to draw."></canvas><span class="pen"></span></div>
+        <div class="paint-actions">
+          <button id="undo">Undo</button><button id="clear">Clear</button>
+          <button id="save"><img src="assets/disk.svg" alt="" width="24" height="24">Save PNG</button>
+        </div>
+      </div>
+    </div>
+    <div class="taskbar"><img src="assets/daisy.svg" alt="" width="21" height="21">PinkuOS <span id="os-clock"></span></div>
+  </dialog>
   <dialog id="project-detail" aria-labelledby="detail-title">
     <button class="round" id="close" aria-label="Close project details" autofocus><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button>
     <div id="detail-body"></div>

@@ -23,7 +23,7 @@
   header.addEventListener('focusout', event => {
     if (event.relatedTarget && !header.contains(event.relatedTarget)) setMenu(false);
   });
-  window.matchMedia('(max-width: 760px), (max-aspect-ratio: 1/1) and (max-width: 1140px)')
+  window.matchMedia('(max-width: 880px), (max-aspect-ratio: 10/11)')
     .addEventListener('change', () => setMenu(false));
 
   let lastSection;
@@ -33,7 +33,7 @@
     const section = sections.findLast(section => section.getBoundingClientRect().top <= top);
     if (lastSection === section) return;
     links.forEach((link, i) => {
-      if (sections[i] === section) link.setAttribute('aria-current', 'location');
+      if (section && sections[i] === section) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
     lastSection = section;
@@ -52,6 +52,26 @@
     }
   }, { rootMargin: '0px 0px 30px' });
   document.querySelectorAll('.reveal').forEach(element => observer.observe(element));
+
+  // Separate visualizers make each project window feel like a running app.
+  const covers = document.querySelectorAll('.cover');
+  for (const cover of covers) {
+    const effect = document.createElement('span');
+    effect.className = 'visualizer';
+    effect.setAttribute('aria-hidden', 'true');
+    cover.prepend(effect);
+  }
+  const wave = covers[1].firstChild;
+  for (let i = 0; i < 49; i++) {
+    const bar = document.createElement('i');
+    bar.style.setProperty('--height', (14 + Math.abs(Math.sin(i * .45)) * 68) + '%');
+    bar.style.animationDelay = (-i * .13) + 's';
+    wave.append(bar);
+  }
+  const active = new IntersectionObserver(entries => {
+    for (const entry of entries) entry.target.classList.toggle('in-view', entry.isIntersecting);
+  });
+  document.querySelectorAll('.project, .location, .workbench, #contact').forEach(section => active.observe(section));
 
   // Each card is a regular repository link until the native dialog is available.
   const dialog = document.querySelector('#project-detail');
@@ -94,7 +114,10 @@
   const clock = new Intl.DateTimeFormat('en-US', {
     hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata'
   });
-  function updateTime() { localTime.textContent = clock.format(new Date()); }
+  function updateTime() {
+    localTime.textContent = clock.format(new Date());
+    document.querySelector('#os-clock').textContent = localTime.textContent + ' IST';
+  }
   updateTime();
   setInterval(updateTime, 15000);
 

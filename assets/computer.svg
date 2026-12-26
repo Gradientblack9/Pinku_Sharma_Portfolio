@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="248" height="216" viewBox="0 0 248 216" shape-rendering="crispEdges">
+  <defs>
+    <pattern id="grain" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path fill="#8c7974" d="M0 0h1v1H0zM2 2h1v1H2z"/>
+    </pattern>
+    <pattern id="scan" width="1" height="3" patternUnits="userSpaceOnUse">
+      <path fill="#101f2a" opacity=".34" d="M0 2H1V3H0z"/>
+    </pattern>
+    <g id="fin">
+      <path fill="#e3c699" d="M0 0l3-1v18l-3 1z"/>
+      <path fill="#453e47" d="M0 0l2-1v17l-2 1z"/>
+    </g>
+    <g id="row">
+      <path fill="#75666a" d="M0 0h102v4H0z"/>
+      <path fill="#ffedbf" d="M0 0h102v2H0z"/>
+      <path stroke="#544853" stroke-width="1.5" stroke-dasharray="1 5" d="M5 1.5h98"/>
+      <path stroke="#a18c78" stroke-dasharray="1 5" d="M4 2.5h98"/>
+    </g>
+  </defs>
+  <!-- Cast shadows and the two cords -->
+  <path fill="#263936" opacity=".48" d="M9 190l43-18 14-11 94-16 69 13 19 12-9 15-38 4 26 8-8 9-86 6z"/>
+  <path fill="#233433" opacity=".56" d="M8 191l44-19 131 13-54 29-97-16zM50 169l7-22 163 5-32 29z"/>
+  <g fill="none" stroke-linejoin="round">
+    <path stroke="#272739" stroke-width="5" d="M61 151Q25 141 27 157T59 174M198 154Q244 151 237 169T192 176L191 186"/>
+    <path stroke="#a38a73" stroke-width="3" d="M61 151Q25 141 27 157T59 174M198 154Q244 151 237 169T192 176L191 186"/>
+    <path stroke="#fff1c6" d="M61 150Q25 140 27 156T59 173M198 153Q244 150 237 168T192 175L191 185"/>
+  </g>
+  <!-- Rubber feet and recessed plinth -->
+  <path fill="#262935" d="M58 147h143v11l-31 19h-13v-3l-76-8v2l-21-3z"/>
+  <path fill="#776269" d="M62 148l142-7v14l-36 17-106-12z"/>
+  <path fill="#c89f77" d="M62 148l105 10v13L62 159z"/>
+  <path fill="#66555b" d="M62 148l105 10v7L62 154z"/>
+  <!-- Outer silhouette and top shell -->
+  <path fill="#262936" d="M51 17h2v-3h3L90 5h4V4l116 2v1h5v2h3v3h2v4h1v130h-1v4h-2v2l-38 17h-3v1h-9L57 158h-3v-2h-2v-3h-1z"/>
+  <path fill="#fff2cc" d="M56 16l37-10 116 2 5 2-37 12z"/>
+  <path fill="#fffbe0" d="M57 16l29-8h16L79 17zM96 17l29-9h9l-28 10z"/>
+  <path fill="#bba280" d="M106 12l9-3 45 1-9 3z"/>
+  <path fill="#625664" d="M110 12l6-2h39l-6 2z"/>
+  <path fill="#e7ca9b" d="M181 17l22-7 10 1-32 10z"/>
+  <!-- Warm grey side case and cooling slots -->
+  <path fill="#ac9281" d="M175 21l39-11 3 3v3h1v130h-1v3l-39 18z"/>
+  <path fill="#c5a889" d="M176 21l37-10 3 3v2h1v43l-36 48z"/>
+  <path fill="#d2b690" d="M177 21l37-10v2l-36 10z"/>
+  <path fill="#937b75" d="M179 142l38-42v46l-38 18z"/>
+  <path fill="url(#grain)" d="M180 90l36-30v52l-36 37z"/>
+  <path fill="#75616a" d="M181 20h2v144h-2zM211 13h1v137h-1z"/>
+  <path fill="#f6d5a5" d="M183 20h1v143h-1z"/>
+  <use xlink:href="#fin" x="187" y="27"/><use xlink:href="#fin" x="192" y="25"/>
+  <use xlink:href="#fin" x="197" y="24"/><use xlink:href="#fin" x="202" y="22"/>
+  <use xlink:href="#fin" x="207" y="21"/>
+  <path stroke="#574e59" stroke-width="2" d="M189 133l18-8m-18 12 18-8m-18 12 18-8m-18 12 18-8m-18 12 18-8"/>
+  <path stroke="#d2b399" d="M189 134l18-8m-18 12 18-8m-18 12 18-8m-18 12 18-8m-18 12 18-8"/>
+  <path fill="#79666a" d="M176 161l42-18v4l-40 19z"/>
+  <!-- Face plate -->
+  <path fill="#ffeec4" d="M54 18h2v-2h5l109 3h4v2h3v3h1v136h-1v4h-2v2h-6L57 155h-2v-2h-1z"/>
+  <path fill="#f3daae" d="M56 52l120-13 1 122-4 4L57 153z"/>
+  <path fill="#f7e1b6" d="M55 50l119-7v91L55 141z"/>
+  <path fill="#fffae1" d="M55 19h3v-2l112 3v2L58 20v129h-3z"/>
+  <path fill="#e2be92" d="M56 149l116 10V26h3v137h-4L58 152z"/>
+  <path fill="#bd967b" d="M55 151l116 11h3v-2h2v3h-2v2h-4L57 155z"/>
+  <path fill="#ffefc4" d="M64 26l94 2v3L64 29zM61 117l103 7v3L62 120z"/>
+  <!-- Sloping bezel -->
+  <path fill="#9a7f70" d="M62 31h2v-3h4l92 3h4v2h3v3h1v83h-2v3h-3v1h-4l-92-6h-3v-2h-2z"/>
+  <path fill="#77616a" d="M63 32l3-3 96 3 4 3-8 10-85-4z"/>
+  <path fill="#d2ad89" d="M63 32l13 11-2 65-11 5z"/>
+  <path fill="#ffefc3" d="M64 114l10-8 82 5 10 8-4 3-94-6z"/>
+  <path fill="#edcd9f" d="M167 35l-11 8v68l10 8z"/>
+  <!-- Curved CRT with a dark lip and blue-green phosphor -->
+  <path fill="#262534" d="M69 43h1v-4h2v-2h3v-2h5l69 2h5v1h3v2h2v3h2v5h1v57h-1v5h-2v3h-2v2h-4v1h-6l-67-5h-4v-1h-3v-2h-2v-3h-2v-6h-1V50h1z"/>
+  <path fill="#152936" d="M72 45l5-6 74 2 6 4 1 60-4 7-74-4-8-5z"/>
+  <path fill="#203d43" d="M73 49h1v-4h2v-2h4v-1l70 2 6 6v52l-5 8-71-4-6-5z"/>
+  <path fill="#294b4b" d="M75 57l10-9 58 2 11 9v36l-8 9-57-2-14-7z"/>
+  <path fill="url(#scan)" d="M73 49l5-7 74 2 5 6v55l-7 5-71-4-6-6z"/>
+  <path fill="#567472" d="M76 47h2v-2h4v-1h13v1h-9v2h-5v2h-2v5h-2v8h-1z"/>
+  <path fill="#759486" d="M79 47h4v1h-3v3h-2v-3h1z"/>
+  <path fill="#4c6362" d="M154 92h1v9h-2v4h-5v-1h3v-2h2v-4h1z"/>
+  <!-- Floppy drive, eject button, activity light -->
+  <path fill="#ffecc6" d="M105 134l60 5v9l-60-5z"/>
+  <path fill="#a48371" d="M105 133l60 5v8l-60-5z"/>
+  <path fill="#2d2c38" d="M107 134l56 5v5l-56-5z"/>
+  <path fill="#161e2a" d="M109 135l52 5v2l-52-5z"/>
+  <path fill="#ffefbd" d="M154 150h10v4h-10z"/>
+  <path fill="#846d63" d="M154 149h10v4h-10z"/>
+  <path fill="#cfb18e" d="M155 149h8v2h-8z"/>
+  <path fill="#54444d" d="M107 145h5v3h-5z"/>
+  <path fill="#94be55" d="M107 145h4v2h-4z"/>
+  <!-- A little enamel heart -->
+  <path fill="#fcedcc" d="M64 128h16v15H64z"/>
+  <path fill="#af8f7a" d="M64 127h16v2H66v13h-2z"/>
+  <path fill="#c93e39" d="M68 132h2v-1h2v2h2v-2h3v1h1v4h-2v2h-2v2h-2v-2h-2v-2h-2z"/>
+  <path fill="#ff7552" d="M69 133h3v2h-3zM75 132h2v2h-2z"/>
+  <!-- Keyboard, hand-banked rows and space bar -->
+  <path fill="#222735" d="M6 181l28-17h6l128 14v10l-35 24L6 192z"/>
+  <path fill="#b39985" d="M8 183l124 17 34-19v6l-34 22L8 190z"/>
+  <path fill="#6f5962" d="M132 202l34-21v6l-34 22z"/>
+  <path fill="#ffebbb" d="M8 182l27-16 130 14-34 22z"/>
+  <path fill="#fffbdf" d="M8 182l123 18v2L8 184z"/>
+  <g transform="matrix(1 .13 -1.42 .88 37 168)">
+    <path fill="#352f3e" d="M0 0h119v19H0z"/>
+    <use xlink:href="#row" x="1" y="0"/>
+    <use xlink:href="#row" x="2" y="5"/>
+    <use xlink:href="#row" x="1" y="10"/>
+    <use xlink:href="#row" x="1" y="15"/>
+    <path fill="#c8a98b" d="M29 15h43v3H29zM106 0h12v3h-12zM106 5h12v3h-12zM106 10h12v3h-12zM106 15h12v3h-12zM1 10h10v3H1z"/>
+    <path fill="#ffefd1" d="M29 15h43v2H29zM106 5h12v2h-12zM106 10h12v2h-12zM106 15h12v2h-12z"/>
+    <path fill="#eb7957" d="M1 0h4v2H1z"/>
+  </g>
+  <!-- One-button mouse -->
+  <path fill="#282835" d="M172 194l9-10h2v-2h4v-1h10v2h4v2h2v2h2v9h-2v3h-3v2h-3v1h-16v-1h-5v-2h-3z"/>
+  <path fill="#ba9a82" d="M174 195l12-12h12l5 6v6l-6 5h-16z"/>
+  <path fill="#fce3af" d="M175 193l10-9h12l5 3-8 10-16-1z"/>
+  <path fill="#fff8d4" d="M175 193l10-9h9l-12 11h-6z"/>
+  <path fill="#91766b" d="M181 187l18 2-1 2-18-2z"/>
+</svg>
